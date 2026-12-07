@@ -23,6 +23,13 @@
 - 保留 13 个工具、6 个制作节点、阶段与类型筛选、搜索、收藏卡详情。
 - 视觉基调：纸白 `#F2EEE2` + 墨黑 `#161513` + 朱红 `#B3261A`；Press Start 2P / Silkscreen / Noto Serif SC / Noto Sans SC。
 
+## 最终落地
+
+- 生产文件：根目录 `index.html`（单文件，无构建步骤）
+- 线上地址：https://daobee.github.io/AI-Pixel-Collection/
+- 部署：GitHub Pages，main 分支 / 根目录，`.nojekyll` 已就位；2026-12-07 部署成功
+- 验证截图：`design-demos/live-hero.png`、`design-demos/live-m.png`
+
 ## 记录
 
 - 用户这句偏好已写入本机品味档案（`learn.py`，topics: collection/index/pixel-art/color/direction）。
