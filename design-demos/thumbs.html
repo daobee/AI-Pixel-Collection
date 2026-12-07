@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>AI Pixel Collection · 六方向缩略图</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Press+Start+2P&family=VT323&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f3efe3; --ink:#141414; --red:#e23b2e;
+    --night:#080a14; --navy:#111528; --pink:#ff3d9a; --cyan:#43e8ff; --yellow:#ffd23f;
+    --lab:#191622; --panel:#221e30; --line:#3b3451; --lime:#b8f36a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0c0c10;font-family:"Noto Sans SC",sans-serif;padding:28px;color:#fff}
+  h1.page{font-family:"Silkscreen",monospace;font-size:15px;letter-spacing:.08em;color:#8f8aa3;margin:0 0 18px 4px}
+  .grid{display:grid;grid-template-columns:repeat(3,480px);gap:22px;justify-content:start}
+  .cell{width:480px}
+  .screen{width:480px;height:300px;overflow:hidden;position:relative;border:2px solid #2a2833}
+  .cap{display:flex;gap:8px;align-items:baseline;padding:9px 2px 0;font-size:12px;color:#b9b4c9}
+  .cap b{font-family:"Silkscreen",monospace;color:#fff;font-size:11px;letter-spacing:.06em}
+  .cap i{font-style:normal;color:#6f6a82;margin-left:auto;font-size:11px}
+
+  /* 1 · 1-bit index */
+  .kare{background:var(--paper);color:var(--ink);padding:16px 18px;font-family:"Noto Sans SC",sans-serif}
+  .kare .top{display:flex;justify-content:space-between;font-family:"Silkscreen",monospace;font-size:8px;letter-spacing:.1em;border-bottom:2px solid var(--ink);padding-bottom:5px}
+  .kare h2{font-family:"Press Start 2P",monospace;font-size:25px;line-height:1.15;letter-spacing:-.02em;margin:12px 0 4px}
+  .kare h2 span{color:var(--red)}
+  .kare .sub{font-size:9px;letter-spacing:.14em;border-bottom:1px solid #b9b3a3;padding-bottom:8px}
+  .kare .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:9px}
+  .kare .row{display:flex;gap:7px;align-items:center;border-bottom:1px solid #d5cfbe;padding:4px 0}
+  .kare .num{font-family:"Silkscreen",monospace;font-size:7px;color:#7a7466;width:14px}
+  .kare .ic{width:20px;height:20px;background:var(--ink);position:relative;flex:none}
+  .kare .ic:before{content:"";position:absolute;inset:4px;background:var(--paper)}
+  .kare .t{font-size:9px;font-weight:700;line-height:1.1}
+  .kare .t em{display:block;font-style:normal;font-weight:400;font-size:7px;color:#6b6557;margin-top:1px}
+  .kare .stamp{position:absolute;right:16px;top:64px;border:2px solid var(--red);color:var(--red);font-family:"Silkscreen",monospace;font-size:7px;padding:3px 5px;transform:rotate(6deg);letter-spacing:.08em}
+  .kare .foot{margin-top:8px;display:flex;gap:5px}
+  .kare .foot span{font-family:"Silkscreen",monospace;font-size:6px;border:1px solid var(--ink);padding:2px 4px}
+
+  /* 2 · eBoy city */
+  .eboy{background:var(--night);color:#fff}
+  .eboy canvas{position:absolute;inset:0;width:480px;height:300px;image-rendering:pixelated}
+  .eboy .hud{position:absolute;left:14px;top:12px;z-index:2}
+  .eboy .hud h2{font-family:"Press Start 2P",monospace;font-size:17px;line-height:1.25;text-shadow:3px 3px 0 #000}
+  .eboy .hud p{font-size:9px;color:#9fb4ff;margin-top:6px;letter-spacing:.08em}
+  .eboy .badge{position:absolute;right:12px;top:12px;background:var(--yellow);color:#141414;font-family:"Silkscreen",monospace;font-size:7px;padding:4px 6px;z-index:2}
+  .eboy .route{position:absolute;left:14px;bottom:12px;z-index:2;display:flex;gap:4px}
+  .eboy .route b{font-family:"Silkscreen",monospace;font-size:6px;background:#fff;color:#141414;padding:3px 4px}
+
+  /* 3 · workbench */
+  .bench{background:#14111c;color:#e9e4f2;font-family:"Silkscreen",monospace;display:flex;flex-direction:column}
+  .bench .title{height:26px;display:flex;align-items:center;gap:6px;padding:0 8px;border-bottom:1px solid var(--line);background:#1d1929;font-size:7px;letter-spacing:.05em}
+  .bench .dot{width:7px;height:7px;background:#ff5c8a}
+  .bench .dot.b{background:var(--lime)}
+  .bench .body{flex:1;display:flex;min-height:0}
+  .bench .rail{width:34px;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:5px;padding-top:7px;background:#181425}
+  .bench .rail i{width:22px;height:22px;border:1px solid #4a4166;display:grid;place-items:center;font-style:normal;font-size:8px;color:#9d93bd}
+  .bench .rail i.on{background:var(--lime);color:#12100f;border-color:var(--lime)}
+  .bench .canvas{flex:1;position:relative;background:#0f0d17;display:grid;place-items:center}
+  .bench .canvas canvas{image-rendering:pixelated;width:240px;height:180px}
+  .bench .side{width:106px;border-left:1px solid var(--line);padding:7px;font-size:6px;color:#9d93bd;background:#181425}
+  .bench .side .sw{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin:4px 0 7px}
+  .bench .side .sw b{aspect-ratio:1;display:block}
+  .bench .side .row{display:flex;justify-content:space-between;border-bottom:1px solid #2b2540;padding:2px 0}
+  .bench .status{height:20px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 8px;font-size:6px;color:#8f86a8;background:#1d1929}
+  .bench .status b{color:var(--lime);font-weight:400}
+
+  /* 4 · cartridge wall */
+  .pico{background:#2a2340;color:#fff;padding:12px;font-family:"Silkscreen",monospace}
+  .pico h2{font-family:"Press Start 2P",monospace;font-size:14px}
+  .pico h2 span{color:#ff77c8}
+  .pico .carts{position:absolute;left:12px;bottom:12px;display:grid;grid-template-columns:repeat(5,86px);gap:5px}
+  .pico .cart{height:62px;background:#3a3157;border:2px solid #0e0c16;padding:4px;font-size:5px;color:#c9c2de;box-shadow:inset 0 -6px 0 #241f38}
+  .pico .cart b{display:block;font-family:"Press Start 2P",monospace;font-size:6px;color:#fff;line-height:1.4;margin-bottom:3px}
+  .pico .cart .art{height:26px;margin-bottom:3px;background:linear-gradient(135deg,#ff3d9a,#43e8ff)}
+  .pico .btn{position:absolute;right:12px;top:56px;background:#ff77c8;color:#26102b;font-size:6px;padding:4px 6px}
+
+  /* 5 · side scroller */
+  .scroll{background:linear-gradient(#1b2a5e 0 55%,#0d1330 55%);color:#fff;font-family:"Silkscreen",monospace}
+  .scroll .stars{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:37px 29px;opacity:.5}
+  .scroll h2{position:absolute;left:16px;top:38px;font-family:"Press Start 2P",monospace;font-size:19px;line-height:1.4;text-shadow:3px 3px 0 #d13cff}
+  .scroll .hud{position:absolute;left:16px;top:13px;display:flex;gap:7px;font-size:7px;color:#ffd23f}
+  .scroll .ground{position:absolute;left:0;right:0;bottom:0;height:84px;background:#1f7a4d;border-top:5px solid #57d68b;background-image:linear-gradient(90deg,#175d3b 0 2px,transparent 2px);background-size:24px 24px}
+  .scroll .plat{position:absolute;height:14px;background:#57d68b;border-bottom:4px solid #175d3b}
+  .scroll .tool{position:absolute;width:34px;height:34px;background:#ffd23f;border:3px solid #141414;box-shadow:4px 4px 0 #141414;display:grid;place-items:center;font-size:14px;color:#141414}
+  .scroll .bar{position:absolute;left:16px;bottom:15px;width:120px;height:8px;border:2px solid #fff}
+  .scroll .bar i{display:block;height:100%;width:42%;background:#ff3d9a}
+  .scroll .lvl{position:absolute;right:14px;bottom:14px;font-size:7px;color:#9fb4ff}
+
+  /* 6 · pixel night market */
+  .market{background:#07060d;color:#fff;overflow:hidden}
+  .market .sky{position:absolute;inset:0;background:linear-gradient(#0b0a1f,#171028 60%,#241227)}
+  .market .bldg{position:absolute;bottom:0;background:#120f24;border-top:2px solid #2a2250}
+  .market .sign{position:absolute;writing-mode:vertical-rl;text-orientation:upright;font-family:"Noto Sans SC",sans-serif;font-weight:900;letter-spacing:.12em;border:3px solid #f7e9c9;padding:8px 5px;font-size:19px;line-height:1.1;box-shadow:0 0 14px currentColor, 4px 6px 0 rgba(0,0,0,.6)}
+  .market .h{font-family:"Press Start 2P",monospace;font-size:15px;line-height:1.5;position:absolute;left:14px;top:12px;text-shadow:3px 3px 0 #000}
+  .market .h span{color:var(--yellow)}
+  .market .tag{position:absolute;right:10px;top:12px;font-family:"Silkscreen",monospace;font-size:6px;background:#f7e9c9;color:#111;padding:4px 5px}
+  .market .wire{position:absolute;left:0;right:0;height:2px;background:#3a3060;top:86px;transform:rotate(-2deg)}
+</style>
+</head>
+<body>
+<h1 class="page">AI PIXEL COLLECTION · SIX CANDIDATES · 2026-12-07</h1>
+<div class="grid">
+
+  <!-- 1 KARE -->
+  <div class="cell">
+    <div class="screen kare">
+      <div class="top"><span>PIXEL INDEX / 01</span><span>13 ENTRIES · 6 STEPS</span></div>
+      <h2>PIXEL<br>INDEX<span>.</span></h2>
+      <div class="sub">AI 像素游戏工具收藏 · 一字节一个条目</div>
+      <div class="stamp">PRIVATE<br>COLLECTION</div>
+      <div class="cols">
+        <div class="row"><span class="num">01</span><span class="ic"></span><span class="t">PIXEL ATLAS<em>140 万精灵星图</em></span></div>
+        <div class="row"><span class="num">02</span><span class="ic"></span><span class="t">TEXEL STUDIO<em>逐像素作画的 agent</em></span></div>
+        <div class="row"><span class="num">03</span><span class="ic"></span><span class="t">UNFAKE.JS<em>浏览器里修真像素</em></span></div>
+        <div class="row"><span class="num">04</span><span class="ic"></span><span class="t">SPRITE FORGE<em>一张主图到整套动作</em></span></div>
+        <div class="row"><span class="num">05</span><span class="ic"></span><span class="t">PIXEL LIGHTER<em>法线贴图与打光</em></span></div>
+        <div class="row"><span class="num">06</span><span class="ic"></span><span class="t">PIXEL ISO<em>代码画等距场景</em></span></div>
+      </div>
+      <div class="foot"><span>01 参考</span><span>02 生成</span><span>03 修整</span><span>04 动画</span><span>05 特效光</span><span>06 集成</span></div>
+    </div>
+    <div class="cap"><b>01 / 单色索引</b><span>Susan Kare · 1-bit</span><i>入选 dir-2</i></div>
+  </div>
+
+  <!-- 2 EBOY -->
+  <div class="cell">
+    <div class="screen eboy">
+      <canvas id="city" width="480" height="300"></canvas>
+      <div class="hud">
+        <h2>PIXEL<br>CITY</h2>
+        <p>13 个工具 · 6 个街区 · 一座像素城</p>
+      </div>
+      <div class="badge">CLICKABLE MAP</div>
+      <div class="route"><b>01 参考</b><b>02 生成</b><b>03 修整</b><b>04 动画</b><b>05 光</b><b>06 集成</b></div>
+    </div>
+    <div class="cap"><b>02 / 等距像素城</b><span>eBoy · 城市即导航</span><i>备选</i></div>
+  </div>
+
+  <!-- 3 ASEPRITE -->
+  <div class="cell">
+    <div class="screen bench">
+      <div class="title"><span class="dot"></span><span class="dot b"></span><span style="margin-left:6px">AI-PIXEL-COLLECTION.PXL — 13 ASSETS</span><span style="margin-left:auto;color:#6f6688">2026-12-07</span></div>
+      <div class="body">
+        <div class="rail">
+          <i class="on">▣</i><i>✎</i><i>▤</i><i>◈</i><i>▶</i><i>☀</i><i>⬇</i>
+        </div>
+        <div class="canvas"><canvas id="sprite" width="16" height="12"></canvas></div>
+        <div class="side">
+          <div>PALETTE / 16</div>
+          <div class="sw" id="sw"></div>
+          <div>STEPS</div>
+          <div class="row"><span>01 参考</span><b>3</b></div>
+          <div class="row"><span>02 生成</span><b>2</b></div>
+          <div class="row"><span>03 修整</span><b>4</b></div>
+          <div class="row"><span>04 动画</span><b>3</b></div>
+          <div class="row"><span>05 特效光</span><b>3</b></div>
+          <div class="row"><span>06 集成</span><b>2</b></div>
+        </div>
+      </div>
+      <div class="status"><span><b>●</b> READY</span><span>13 TOOLS</span><span>6 STEPS</span><span style="margin-left:auto">X 09 Y 06</span></div>
+    </div>
+    <div class="cap"><b>03 / 像素工作台</b><span>Aseprite 官网 · 工具即页面</span><i>入选 dir-1</i></div>
+  </div>
+
+  <!-- 4 PICO8 -->
+  <div class="cell">
+    <div class="screen pico">
+      <h2>PIXEL<span>-8</span></h2>
+      <div style="font-size:6px;margin-top:6px;color:#c9c2de">A FANTASY CONSOLE FOR PIXEL TOOLS</div>
+      <div class="btn">INSERT CART →</div>
+      <div class="carts">
+        <div class="cart"><div class="art" style="background:linear-gradient(135deg,#ff3d9a,#ffd23f)"></div><b>PIXEL<br>ATLAS</b>ref</div>
+        <div class="cart"><div class="art" style="background:linear-gradient(135deg,#43e8ff,#2a6cff)"></div><b>TEXEL<br>STUDIO</b>gen</div>
+        <div class="cart"><div class="art" style="background:linear-gradient(135deg,#b8f36a,#2f7a3d)"></div><b>UNFAKE<br>.JS</b>clean</div>
+        <div class="cart"><div class="art" style="background:linear-gradient(135deg,#ff9a3d,#d13cff)"></div><b>SPRITE<br>FORGE</b>anim</div>
+        <div class="cart"><div class="art" style="background:linear-gradient(135deg,#ffd23f,#ff5c8a)"></div><b>PIXEL<br>LIGHTER</b>light</div>
+      </div>
+    </div>
+    <div class="cap"><b>04 / 卡带墙</b><span>PICO-8 官网 · 硬件感</span><i>备选</i></div>
+  </div>
+
+  <!-- 5 SIDE SCROLLER -->
+  <div class="cell">
+    <div class="screen scroll">
+      <div class="stars"></div>
+      <div class="hud"><span>♥ 13</span><span>◆ 6 STEPS</span><span>WORLD 1-1</span></div>
+      <h2>LEVEL<br>UP YOUR<br>PIXELS</h2>
+      <div class="ground"></div>
+      <div class="plat" style="left:300px;bottom:84px;width:110px"></div>
+      <div class="plat" style="left:390px;bottom:128px;width:80px"></div>
+      <div class="tool" style="left:330px;bottom:98px">✦</div>
+      <div class="tool" style="left:412px;bottom:142px">◈</div>
+      <div class="tool" style="left:238px;bottom:18px">▶</div>
+      <div class="bar"><i></i></div>
+      <div class="lvl">STAGE 3 / 6 · CLEAN</div>
+    </div>
+    <div class="cap"><b>05 / 横版关卡</b><span>Robby Leonardi · 滚动即前进</span><i>备选</i></div>
+  </div>
+
+  <!-- 6 NIGHT MARKET -->
+  <div class="cell">
+    <div class="screen market">
+      <div class="sky"></div>
+      <div class="bldg" style="left:0;width:130px;height:180px"></div>
+      <div class="bldg" style="left:150px;width:160px;height:220px"></div>
+      <div class="bldg" style="left:330px;width:150px;height:190px"></div>
+      <div class="h">像素<br><span>夜市</span></div>
+      <div class="tag">13 STALLS · 6 SHOPS</div>
+      <div class="wire"></div>
+      <div class="sign" style="left:12px;top:92px;background:#d92b2b;color:#ffb3b3;height:150px">找参考</div>
+      <div class="sign" style="left:64px;top:112px;background:#1b5fd9;color:#9fc4ff;height:120px;font-size:15px">生成</div>
+      <div class="sign" style="left:112px;top:80px;background:#e0a800;color:#fff3b0;height:170px">修整</div>
+      <div class="sign" style="left:186px;top:104px;background:#12925a;color:#9df0c4;height:140px">动画</div>
+      <div class="sign" style="left:238px;top:74px;background:#7a2bd9;color:#d9b3ff;height:180px;font-size:16px">特效光</div>
+      <div class="sign" style="left:306px;top:96px;background:#d92b8a;color:#ffb3dc;height:150px">集成</div>
+      <div class="sign" style="left:376px;top:120px;background:#157a86;color:#a7f0f5;height:110px;font-size:13px">工具摊</div>
+    </div>
+    <div class="cap"><b>06 / 像素夜市</b><span>港式霓虹招牌 · 街即流程</span><i>入选 dir-3</i></div>
+  </div>
+
+</div>
+
+<script>
+// ---- 2 · isometric city ----
+(function(){
+  const c=document.getElementById('city'),x=c.getContext('2d');
+  x.imageSmoothingEnabled=false;
+  x.fillStyle='#080a14';x.fillRect(0,0,480,300);
+  // stars
+  for(let i=0;i<70;i++){x.fillStyle=i%7?'#2b3466':'#7d8bd6';x.fillRect((i*73)%480,(i*41)%140,1,1);}
+  const blocks=[];
+  const district=['#2b4b8f','#8f2b6b','#2b8f6b','#8f6b2b','#6b2b8f','#2b7a8f'];
+  function iso(gx,gy){return [240+(gx-gy)*18, 150+(gx+gy)*9];}
+  // ground tiles
+  for(let gx=0;gx<14;gx++)for(let gy=0;gy<10;gy++){
+    const [px,py]=iso(gx-7,gy-5);
+    x.fillStyle=(gx+gy)%2?'#11162b':'#0e1326';
+    x.beginPath();x.moveTo(px,py);x.lineTo(px+18,py+9);x.lineTo(px,py+18);x.lineTo(px-18,py+9);x.closePath();x.fill();
+  }
+  const building=[
+    [3,2,2,2,0],[4,2,3,1,0],[5,3,2,2,1],[2,4,2,1,2],[4,4,3,2,3],
+    [6,4,2,2,4],[3,6,2,2,5],[5,6,3,1,1],[6,7,2,2,3],[4,7,2,1,0],
+    [1,5,1,1,2],[7,3,2,1,4],[2,7,2,2,5],[6,2,2,2,1]
+  ];
+  building.sort((a,b)=>(a[0]+a[1])-(b[0]+b[1]));
+  building.forEach(([gx,gy,w,d,di],i)=>{
+    const [px,py]=iso(gx-7,gy-5);
+    const h=18+((i*7)%4)*9;
+    const col=district[di], dark=shade(col,-.45), top=shade(col,.18);
+    // left face
+    x.fillStyle=dark;
+    x.beginPath();x.moveTo(px,py);x.lineTo(px,py-h);x.lineTo(px-w*18,py+w*9-h);x.lineTo(px-w*18,py+w*9);x.closePath();x.fill();
+    // right face
+    x.fillStyle=col;
+    x.beginPath();x.moveTo(px,py);x.lineTo(px,py-h);x.lineTo(px+d*18,py+d*9-h);x.lineTo(px+d*18,py+d*9);x.closePath();x.fill();
+    // roof
+    x.fillStyle=top;
+    x.beginPath();x.moveTo(px,py-h);x.lineTo(px-w*18,py+w*9-h);x.lineTo(px-w*18+d*18,py+w*9+d*9-h);x.lineTo(px+d*18,py+d*9-h);x.closePath();x.fill();
+    // windows
+    x.fillStyle='#ffd23f';
+    for(let wy=4;wy<h-4;wy+=8){for(let wx=3;wx<Math.min(w*18,20);wx+=8){
+      if((i+wx+wy)%3) x.fillRect(px-wx,py+Math.round(wx/2)-h+wy,2,3);
+    }}
+  });
+  function shade(hex,amt){
+    const n=parseInt(hex.slice(1),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+    r=Math.max(0,Math.min(255,r+255*amt));g=Math.max(0,Math.min(255,g+255*amt));b=Math.max(0,Math.min(255,b+255*amt));
+    return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+  }
+})();
+
+// ---- 3 · sprite canvas ----
+(function(){
+  const c=document.getElementById('sprite'),x=c.getContext('2d');
+  const pal=['#b8f36a','#e8e2d4','#ff5c8a','#3a3451','#7a6fa8','#ffd23f'];
+  const map=[
+    '....####....',
+    '...##aa##...',
+    '..#aaaaaa#..',
+    '.#aaawwaaa#.',
+    '.#aawwawaa#.',
+    '.#aaaaaaab#.',
+    '..#aaaaab#..',
+    '...#bbbb#...',
+    '..#bbbbbb#..',
+    '.#ba#bb#ab#.',
+    '.#aa#bb#aa#.',
+    '..##....##..'
+  ];
+  for(let y=0;y<map.length;y++)for(let i=0;i<map[y].length;i++){
+    const ch=map[y][i]; if(ch==='.')continue;
+    x.fillStyle=ch==='a'?pal[0]:ch==='b'?pal[2]:ch==='w'?pal[1]:pal[3];
+    x.fillRect(i,y,1,1);
+  }
+  const sw=document.getElementById('sw');
+  ['#0f0d17','#1b1825','#3a3451','#7a6fa8','#b8f36a','#e8e2d4','#ff5c8a','#ffd23f','#43e8ff','#8f6b2b','#2b8f6b','#d92b2b'].forEach(v=>{
+    const b=document.createElement('b');b.style.background=v;sw.appendChild(b);
+  });
+})();
+</script>
+</body>
+</html>
