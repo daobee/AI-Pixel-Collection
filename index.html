@@ -72,7 +72,7 @@
   @media(max-width:760px){.sechead p{margin-left:0;text-align:left}}
 
   /* pipeline stamps */
-  .stamps{display:grid;grid-template-columns:repeat(7,1fr);border:2px solid var(--ink);background:var(--paper2)}
+  .stamps{display:grid;grid-template-columns:repeat(7,1fr);border:2px solid var(--ink);background:var(--paper2);scroll-margin-top:16px}
   .stamp{position:relative;border-right:1px solid var(--ink);padding:13px 11px 11px;text-align:left;min-height:132px;transition:background .08s}
   .stamp:last-child{border-right:0}
   .stamp:hover{background:var(--paper3)}
@@ -95,14 +95,10 @@
 
   /* filter line */
   .filterbar{display:flex;align-items:center;gap:14px;padding:14px 0;flex-wrap:wrap;border-bottom:1px solid var(--line2)}
-  .ftabs{display:flex;gap:2px;flex-wrap:wrap}
-  .ftab{font-family:"Silkscreen",monospace;font-size:10px;letter-spacing:.04em;padding:5px 8px;border:1px solid transparent;color:var(--gray)}
-  .ftab:hover{border-color:var(--line2);color:var(--ink)}
-  .ftab.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-  .fsearch{margin-left:auto;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--ink);padding:3px 2px;min-width:220px}
+  .fsearch{flex:1;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--ink);padding:3px 2px;min-width:0}
   .fsearch input{width:100%;border:0;background:none;outline:0;font:inherit;font-size:13px;color:var(--ink)}
   .fsearch input::placeholder{color:var(--line2)}
-  .fcount{font-family:"VT323",monospace;font-size:19px;color:var(--gray);white-space:nowrap}
+  .fcount{font-family:"VT323",monospace;font-size:19px;color:var(--gray);white-space:nowrap;margin-left:8px}
   .fcount b{color:var(--red);font-weight:400}
 
   /* entries */
@@ -239,10 +235,10 @@
   <section class="hero">
     <div>
       <h1 class="mast">AI PIXEL<br>COLLECTION<span class="r">.</span>
-        <small>像素游戏工具 / 私人索引</small>
+        <small>像素游戏工具收集</small>
       </h1>
-      <p class="hero-cn">十三个工具，六个制作阶段，<br>从找参考到把资产送进游戏。</p>
-      <p class="hero-lede">这不是榜单，是一份会反复翻的工作索引。每一件工具都标了它站在流水线的哪一步：<b>找参考 → 生成 → 修整 → 动画 → 特效与光 → 集成</b>。点阶段看该用谁，点条目看为什么留下它。</p>
+      <p class="hero-cn">按制作流程分类的像素游戏工具收集</p>
+      <p class="hero-lede">找参考 → 生成 → 修整 → 动画 → 特效与光 → 集成</p>
       <div class="hero-meta">
         <span><b>13</b> ENTRIES</span>
         <span><b>06</b> STAGES</span>
@@ -264,7 +260,6 @@
     <div class="sechead">
       <span class="no">SECTION 01</span>
       <h2>制作阶段<em>PIPELINE</em></h2>
-      <p>六个阶段是一条生产线。点一枚印章，下面的索引只保留服务这一步的条目。</p>
     </div>
     <div class="stamps" id="stamps" role="group" aria-label="按制作阶段筛选"></div>
   </section>
@@ -273,10 +268,9 @@
     <div class="sechead">
       <span class="no">SECTION 02</span>
       <h2>条目索引<em>ENTRIES 01–13</em></h2>
-      <p>按类型或关键词过滤。点条目打开收藏卡，里面有收藏理由和关键能力。</p>
+      <p>输入关键词筛选工具。点条目打开收藏卡，里面有收藏理由和关键能力。</p>
     </div>
     <div class="filterbar">
-      <div class="ftabs" id="ftabs"></div>
       <label class="fsearch"><span class="px" style="font-size:12px;color:var(--gray)">FIND</span><input id="q" type="search" placeholder="工具 / 中文名 / 关键词" aria-label="搜索工具"></label>
       <span class="fcount"><b id="shown">13</b> / 13</span>
     </div>
@@ -285,7 +279,7 @@
 
   <footer class="foot" id="about">
     <div class="big">MAKE<br>PIXELS<span class="r">.</span><br>SHIP<span class="r">.</span></div>
-    <div class="col"><b>ABOUT</b>个人收藏索引，记录 AI 像素游戏制作流程里真正会打开的工具。不是榜单，不接推广。星数与许可为 2026-12-07 快照。</div>
+    <div class="col"><b>ABOUT</b>个人收藏索引，记录 AI 像素游戏制作流程里真正会打开的工具。星数与许可为 2026-12-07 快照。</div>
     <div class="col"><b>SOURCE</b>信息来自各仓库 README 与官网，星数为 2026-12-07 快照。图标与插图为本页程序化绘制。<a href="https://github.com/daobee/AI-Pixel-Collection" target="_blank" rel="noopener">github.com/daobee/AI-Pixel-Collection</a></div>
     <div class="barcode" aria-hidden="true"></div>
     <div class="bcode">2026-12-07<br>PRIVATE COPY</div>
@@ -453,14 +447,9 @@ function count(n){return TOOLS.filter(t=>t.steps.includes(n)).length}
 stamps.innerHTML=`<button class="stamp all on" data-step="0"><span class="no">ALL</span><span class="cn">全部条目</span><span class="ct"><b>13</b> TOOLS</span></button>`+
  STEPS.map(s=>`<button class="stamp" data-step="${s.n}" title="${s.desc}"><span class="ico">${svgIcon(STEPMATS[STEPICONS[s.n-1]],'#161513','#f2eee2')}</span><span class="no">0${s.n}</span><span class="cn">${s.cn}</span><span class="en">${s.en}</span><span class="ct"><b>${count(s.n)}</b> TOOLS</span></button>`).join('');
 
-const TYPES=['全部','资源库','AI 生成','修复规整','动画','特效音效','打光','场景渲染','Agent Skill','浏览器工具','CLI'];
-const ftabs=document.getElementById('ftabs');
-ftabs.innerHTML=TYPES.map((t,i)=>`<button class="ftab${i===0?' on':''}" data-type="${i===0?'':t}">${t}</button>`).join('');
-
-let state={step:0,type:'',q:''};
+let state={step:0,q:''};
 function matches(t){
   if(state.step&&!t.steps.includes(state.step))return false;
-  if(state.type&&!t.types.includes(state.type))return false;
   if(state.q){const q=state.q.toLowerCase();if(!(t.name+' '+t.cn+' '+t.desc+' '+t.types.join(' ')).toLowerCase().includes(q))return false;}
   return true;
 }
@@ -485,13 +474,7 @@ stamps.addEventListener('click',e=>{
   state.step=+b.dataset.step;
   [...stamps.children].forEach(x=>x.classList.toggle('on',x===b));
   render();
-  document.getElementById('index').scrollIntoView({behavior:'smooth'});
-});
-ftabs.addEventListener('click',e=>{
-  const b=e.target.closest('.ftab');if(!b)return;
-  state.type=b.dataset.type;
-  [...ftabs.children].forEach(x=>x.classList.toggle('on',x===b));
-  render();
+  stamps.scrollIntoView({behavior:'smooth',block:'start'});
 });
 document.getElementById('q').addEventListener('input',e=>{state.q=e.target.value.trim();render()});
 
