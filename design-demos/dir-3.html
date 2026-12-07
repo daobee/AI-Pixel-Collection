@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Pixel Collection · 像素夜市</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#180d26; --deep:#1f1230; --panel:#26163a; --panel2:#321d4a;
+    --line:#4a2f63; --line2:#664180;
+    --cream:#f7e9c9; --ink:#f2ecdf; --dim:#b9b0c9; --dim2:#8e85a6;
+    --pink:#ff5ca8; --cyan:#47e6ff; --yellow:#ffcf4a; --red:#ff5a5a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--night);color:var(--ink);font-family:"Noto Sans SC",sans-serif;font-size:15px;line-height:1.7;overflow-x:hidden}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--pink);color:#160812}
+  :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 28px}
+
+  /* top */
+  .top{position:relative;z-index:5;display:flex;align-items:center;gap:18px;padding:14px 0 12px;border-bottom:1px solid var(--line);font-family:"Silkscreen",monospace;font-size:10px;letter-spacing:.1em}
+  .top .logo{display:flex;align-items:center;gap:8px;color:var(--cream)}
+  .top .logo i{width:12px;height:12px;background:var(--pink);box-shadow:0 0 12px var(--pink);display:block}
+  .top nav{display:flex;gap:16px;margin-left:22px}
+  .top nav a{color:var(--dim2)}
+  .top nav a:hover{color:var(--yellow)}
+  .top .right{margin-left:auto;display:flex;gap:16px;color:var(--dim2)}
+  .top .right b{color:var(--yellow);font-weight:400}
+
+  /* hero street */
+  .hero{position:relative;padding:26px 0 0;overflow:hidden;border-bottom:2px solid var(--line)}
+  #streetbg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:.9}
+  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(transparent,rgba(7,6,14,.82));pointer-events:none}
+  .hero-inner{position:relative;z-index:2}
+  .hero-top{display:flex;gap:30px;align-items:flex-start;justify-content:space-between;padding:10px 0 0}
+  .titleblock{max-width:640px}
+  .marquee{display:inline-flex;align-items:center;gap:9px;font-family:"Press Start 2P",monospace;font-size:9px;color:var(--pink);letter-spacing:.08em;text-shadow:0 0 10px rgba(255,92,168,.8)}
+  .marquee i{width:8px;height:8px;background:var(--pink);display:block;box-shadow:0 0 10px var(--pink);animation:flick 2.4s steps(1) infinite}
+  @keyframes flick{0%,92%,100%{opacity:1}94%{opacity:.2}96%{opacity:.8}98%{opacity:.3}}
+  h1{font-family:"Noto Sans SC",sans-serif;font-weight:900;font-size:clamp(52px,8vw,104px);line-height:.98;letter-spacing:.02em;color:var(--cream);
+    text-shadow:0 0 2px #fff,0 0 18px rgba(255,92,168,.55),4px 4px 0 #3a1630;margin:12px 0 8px}
+  h1 span{color:var(--yellow);text-shadow:0 0 2px #fff,0 0 20px rgba(255,207,74,.7),4px 4px 0 #3a2a10}
+  .sub{font-family:"Press Start 2P",monospace;font-size:clamp(10px,1.2vw,13px);color:var(--cyan);letter-spacing:.1em;text-shadow:0 0 12px rgba(71,230,255,.6)}
+  .lede{max-width:52ch;color:#d6cfe3;font-size:15px;margin-top:14px}
+  .lede b{color:var(--cream);font-weight:700;border-bottom:2px solid var(--pink)}
+
+  .board{flex:none;width:250px;background:rgba(13,10,26,.86);border:2px solid var(--cream);padding:10px 12px;box-shadow:6px 6px 0 rgba(0,0,0,.55);backdrop-filter:blur(3px)}
+  .board .bh{display:flex;justify-content:space-between;font-family:"Silkscreen",monospace;font-size:9px;letter-spacing:.1em;color:var(--yellow);border-bottom:1px dashed var(--line2);padding-bottom:6px;margin-bottom:7px}
+  .board .row{display:flex;justify-content:space-between;font-family:"VT323",monospace;font-size:18px;color:var(--dim);padding:1px 0}
+  .board .row b{color:var(--cream);font-weight:400}
+  .board .row span:last-child{color:var(--cyan)}
+
+  /* signs row */
+  .signs{display:flex;align-items:flex-end;justify-content:center;gap:10px;padding:30px 0 34px;position:relative;z-index:3}
+  .sign{position:relative;width:128px;min-height:var(--h,240px);border:3px solid var(--cream);background:var(--c);color:var(--tc,#fff);
+    padding:10px 8px 9px;display:flex;flex-direction:column;align-items:center;text-align:center;
+    box-shadow:0 0 0 3px rgba(0,0,0,.45),0 0 22px var(--c),7px 7px 0 rgba(0,0,0,.45);
+    transform:rotate(var(--r,0deg));transition:transform .12s steps(2),box-shadow .12s,filter .12s;isolation:isolate}
+  .sign:hover{transform:rotate(0) translateY(-8px);filter:brightness(1.12)}
+  .sign.on{box-shadow:0 0 0 3px #fff,0 0 30px var(--c),0 0 60px var(--c),7px 7px 0 rgba(0,0,0,.45);transform:rotate(0) translateY(-10px)}
+  .sign .num{font-family:"Press Start 2P",monospace;font-size:12px;opacity:.85}
+  .sign .cn{writing-mode:vertical-rl;text-orientation:upright;font-weight:900;font-size:clamp(24px,2.4vw,32px);letter-spacing:.14em;line-height:1.05;flex:1;display:flex;align-items:center;justify-content:center;margin:7px 0}
+  .sign .en{font-family:"Silkscreen",monospace;font-size:9px;letter-spacing:.08em;opacity:.8;line-height:1.4;word-break:break-all;max-width:100%}
+  .sign .ct{font-family:"VT323",monospace;font-size:16px;margin-top:5px;border-top:1px dashed currentColor;padding-top:3px;width:100%;opacity:.92}
+  .sign .bulb{position:absolute;top:-3px;left:-3px;right:-3px;height:3px;background:repeating-linear-gradient(90deg,var(--cream) 0 5px,transparent 5px 9px);opacity:.65}
+  .sign .hang{position:absolute;top:-17px;left:50%;width:2px;height:16px;background:var(--line2);transform:translateX(-1px)}
+  .sign.all{--c:#1a1430;--tc:var(--cream);width:92px;min-height:150px;box-shadow:0 0 0 3px rgba(0,0,0,.45),7px 7px 0 rgba(0,0,0,.45)}
+  .sign.all.on{box-shadow:0 0 0 3px var(--yellow),0 0 26px rgba(255,207,74,.7),7px 7px 0 rgba(0,0,0,.45)}
+  .sign.all .cn{font-size:20px}
+  .sign.all .num{font-size:9px;color:var(--yellow)}
+
+  .streetfoot{position:relative;z-index:4;display:flex;justify-content:center;gap:8px;padding-bottom:16px;font-family:"Silkscreen",monospace;font-size:9px;color:var(--dim2);letter-spacing:.08em}
+  .streetfoot b{color:var(--yellow);font-weight:400}
+  .streetfoot .dot{width:5px;height:5px;background:var(--pink);display:inline-block;margin-right:5px;vertical-align:1px}
+
+  /* section */
+  .sec{padding:38px 0 0}
+  .sechead{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:16px;flex-wrap:wrap}
+  .sechead .no{font-family:"Silkscreen",monospace;font-size:10px;letter-spacing:.12em;color:var(--pink)}
+  .sechead h2{font-weight:900;font-size:24px;letter-spacing:.02em;color:var(--cream)}
+  .sechead h2 em{font-style:normal;font-family:"Silkscreen",monospace;font-size:11px;color:var(--cyan);margin-left:10px;letter-spacing:.1em}
+  .sechead p{margin-left:auto;color:var(--dim2);font-size:14px;max-width:50ch;text-align:right}
+  @media(max-width:760px){.sechead p{margin-left:0;text-align:left}}
+
+  .filterbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px;padding:10px 12px;background:var(--panel);border:1px solid var(--line)}
+  .chip{position:relative;font-family:"Silkscreen",monospace;font-size:9px;letter-spacing:.04em;padding:6px 10px 6px 16px;border:1px solid var(--line2);color:var(--dim)}
+  .chip::before{content:"";position:absolute;left:6px;top:50%;width:4px;height:4px;background:var(--line2);transform:translateY(-50%);border-radius:50%}
+  .chip:hover{color:var(--cream);border-color:var(--cream)}
+  .chip.on{background:var(--yellow);color:#1a1204;border-color:var(--yellow)}
+  .chip.on::before{background:#1a1204}
+  .fsearch{margin-left:auto;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--line2);padding:3px 2px;min-width:220px}
+  .fsearch input{width:100%;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:13px}
+  .fsearch input::placeholder{color:var(--dim2)}
+  .fcount{font-family:"VT323",monospace;font-size:19px;color:var(--dim2);white-space:nowrap}
+  .fcount b{color:var(--yellow);font-weight:400}
+
+  /* stalls */
+  .stalls{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  .stall{background:var(--panel);border:1px solid var(--line);position:relative;cursor:pointer;display:flex;flex-direction:column;
+    transition:transform .1s steps(2),border-color .1s,box-shadow .1s}
+  .stall:hover{transform:translateY(-3px);border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 22px rgba(255,255,255,.05)}
+  .awning{height:12px;background:repeating-linear-gradient(90deg,var(--c) 0 16px,var(--cream) 16px 32px);opacity:.92}
+  .stall .in{padding:13px 14px 12px;display:flex;flex-direction:column;gap:9px;flex:1}
+  .stall .head{display:flex;gap:10px;align-items:flex-start}
+  .stall .ico{width:44px;height:44px;flex:none;border:1px solid var(--line2);display:grid;place-items:center;padding:5px;background:var(--panel2)}
+  .stall .ico svg{width:100%;height:100%;display:block;image-rendering:pixelated}
+  .stall .idx{position:absolute;right:10px;top:20px;font-family:"VT323",monospace;font-size:17px;color:var(--line2)}
+  .stall h3{font-size:16px;font-weight:900;line-height:1.3;color:var(--cream);padding-right:22px}
+  .stall .cn{display:block;font-size:12px;color:var(--dim2);margin-top:1px}
+  .stall .desc{font-size:13px;line-height:1.62;color:var(--dim);flex:1}
+  .stall .tags{display:flex;gap:5px;flex-wrap:wrap}
+  .stall .tag{font-family:"Silkscreen",monospace;font-size:9px;letter-spacing:.02em;padding:3px 5px;border:1px solid var(--line2);color:var(--dim)}
+  .stall .tag.st{background:var(--c);color:var(--tc,#fff);border-color:var(--c);text-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .stall .meta{display:flex;gap:9px;align-items:center;border-top:1px solid var(--line);padding-top:8px;font-family:"Silkscreen",monospace;font-size:10px;color:var(--dim2);flex-wrap:wrap}
+  .stall .meta .star{color:var(--yellow)}
+  .stall .meta .open{margin-left:auto;color:var(--cream);font-size:9px}
+  .stall:hover .meta .open{color:var(--c)}
+  .stall .links{display:flex;gap:6px;margin-top:2px}
+  .stall .links a{font-family:"Silkscreen",monospace;font-size:9px;border:1px solid var(--line);padding:4px 6px;color:var(--dim)}
+  .stall .links a:hover{background:var(--c);color:#fff;border-color:var(--c)}
+  .empty{grid-column:1/-1;padding:40px;border:1px dashed var(--line2);text-align:center;color:var(--dim2)}
+  .empty b{display:block;font-family:"Press Start 2P",monospace;font-size:12px;color:var(--pink);margin-bottom:10px}
+
+  /* sheet */
+  .veil{position:fixed;inset:0;background:rgba(4,3,9,.72);z-index:70;opacity:0;pointer-events:none;transition:opacity .15s}
+  .veil.on{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:80;max-height:88vh;background:var(--deep);border-top:3px solid var(--cream);
+    transform:translateY(110%);transition:transform .2s steps(4);display:flex;flex-direction:column;box-shadow:0 -18px 60px rgba(0,0,0,.6);visibility:hidden}
+  .sheet.on{transform:none;visibility:visible}
+  .shutter{height:14px;flex:none;background:repeating-linear-gradient(115deg,#2a2347 0 8px,#1a1430 8px 16px);border-bottom:1px solid var(--line2)}
+  .sheet .shead{display:flex;align-items:center;gap:12px;padding:10px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .sheet .shead .lamp{width:9px;height:9px;background:var(--c,var(--pink));box-shadow:0 0 10px var(--c,var(--pink))}
+  .sheet .shead b{font-family:"Silkscreen",monospace;font-size:9px;letter-spacing:.1em;color:var(--dim2)}
+  .sheet .shead strong{font-size:15px;color:var(--cream)}
+  .sheet .shead button{margin-left:auto;width:32px;height:32px;border:1px solid var(--line2);font-size:16px;line-height:1}
+  .sheet .shead button:hover{background:var(--pink);color:#160812;border-color:var(--pink)}
+  .sheetbody{overflow:auto;padding:22px 24px 30px;display:grid;grid-template-columns:1.1fr .9fr;gap:30px;max-width:1180px;margin:0 auto;width:100%}
+  .sheetbody .stitle{display:flex;gap:15px;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px}
+  .sheetbody .stitle .ico{width:62px;height:62px;border:1px solid var(--line2);background:var(--panel2);padding:7px;flex:none;display:grid;place-items:center}
+  .sheetbody .stitle .ico svg{width:100%;height:100%}
+  .sheetbody h2{font-size:24px;line-height:1.3;color:var(--cream);font-weight:900}
+  .sheetbody .cn{font-size:13px;color:var(--dim2);margin-top:2px}
+  .sheetbody .desc{font-size:14.5px;color:#d6cfe3;margin-bottom:16px}
+  .label{font-family:"Silkscreen",monospace;font-size:9px;letter-spacing:.12em;color:var(--pink);margin:16px 0 7px}
+  .memo{border-left:3px solid var(--yellow);background:var(--panel);padding:11px 13px;font-size:14px;color:#ddd6e9}
+  .feat{list-style:none;display:flex;flex-direction:column;gap:7px}
+  .feat li{font-size:13.5px;color:var(--dim);padding-left:15px;position:relative}
+  .feat li::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;background:var(--cyan)}
+  .mtable{width:100%;border-collapse:collapse;font-size:13px}
+  .mtable td{padding:6px 0;border-bottom:1px solid var(--line);color:var(--dim)}
+  .mtable td:first-child{width:80px;font-family:"Silkscreen",monospace;font-size:8px;letter-spacing:.05em;color:var(--dim2)}
+  .slinks{display:flex;gap:8px;margin-top:18px}
+  .slinks a{flex:1;text-align:center;font-family:"Silkscreen",monospace;font-size:9px;padding:11px;border:1px solid var(--line2);color:var(--cream)}
+  .slinks a:hover{background:var(--yellow);color:#1a1204;border-color:var(--yellow)}
+  .slinks a.alt:hover{background:var(--cyan);border-color:var(--cyan);color:#08161a}
+  .slinks a.empty{display:none}
+
+  /* footer */
+  .foot{margin-top:46px;border-top:2px solid var(--line);padding:24px 0 44px;display:flex;gap:30px;flex-wrap:wrap;align-items:flex-start}
+  .foot .big{font-family:"Press Start 2P",monospace;font-size:14px;line-height:1.8;color:var(--cream)}
+  .foot .big span{color:var(--pink);text-shadow:0 0 12px rgba(255,92,168,.6)}
+  .foot .col{max-width:34ch;font-size:12.5px;color:var(--dim2)}
+  .foot .col b{display:block;font-family:"Silkscreen",monospace;font-size:8px;letter-spacing:.1em;color:var(--yellow);margin-bottom:5px}
+  .foot a{border-bottom:1px solid var(--line2)}
+  .foot a:hover{color:var(--pink);border-color:var(--pink)}
+  .closing{margin-left:auto;text-align:right;font-family:"Silkscreen",monospace;font-size:9px;color:var(--dim2);line-height:2}
+  .closing b{color:var(--red);font-weight:400;text-shadow:0 0 10px rgba(255,90,90,.6)}
+
+  @media(max-width:1040px){
+    .hero-top{flex-direction:column;gap:16px}
+    .board{width:100%;max-width:360px}
+    .signs{justify-content:flex-start;overflow-x:auto;padding-bottom:22px;scrollbar-width:thin}
+    .sign{flex:none}
+    .sheetbody{grid-template-columns:1fr;gap:8px}
+  }
+  @media(max-width:700px){
+    .wrap{padding:0 16px}
+    .top nav{display:none}
+    .top .right span:not(:first-child){display:none}
+    .top .logo{font-size:11px;letter-spacing:.06em}
+    h1{font-size:clamp(46px,15vw,72px)}
+    .signs{gap:7px}
+    .sign{width:104px;min-height:200px!important;padding:8px 5px}
+    .sign .cn{font-size:24px}
+    .sign.all{width:76px;min-height:130px!important}
+    .stalls{grid-template-columns:1fr}
+    .fsearch{margin-left:0;width:100%}
+    .sheet .shead{padding:9px 14px}
+    .sheetbody{padding:16px 16px 26px}
+    .sheetbody .stitle{flex-wrap:wrap}
+    .closing{margin-left:0;text-align:left}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* ---- readability floor (lint pass) ---- */
+  .top,.marquee,.board .bh,.streetfoot,.sechead .no,.chip,.stall .tag,.stall .meta,.stall .links a,.label,.mtable td:first-child,.sheet .shead b,.stall .open,.fsearch span{font-size:12px}
+  .sign .en{font-size:12px;opacity:1;letter-spacing:.04em}
+  .sign .num{opacity:1}
+  .sign .ct{opacity:1;font-size:17px}
+  .sign .bulb{opacity:.9}
+  .stall .desc,.sheetbody .desc,.feat li,.sechead p{font-size:14px}
+  .mtable td:first-child{width:96px}
+  .slinks a{font-size:12px}
+  .fcount{font-size:20px}
+  .marquee{font-size:14px}
+  .sub{font-size:14px}
+  .sign.all .num,.sechead h2 em,.stall .meta .open,.foot .col b,.closing,.closing b{font-size:12px}
+  .stall .idx{color:var(--dim2)}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="logo"><i></i>PIXEL NIGHT MARKET</div>
+    <nav><a href="#street">夜市</a><a href="#stalls">摊位</a><a href="#about">收摊</a></nav>
+    <div class="right"><span>OPEN 24H</span><span>NO. <b>013</b></span><span>UTC+8</span></div>
+  </header>
+
+  <section class="hero" id="street">
+    <canvas id="streetbg" width="320" height="176" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <div class="hero-top">
+        <div class="titleblock">
+          <div class="marquee"><i></i>AI PIXEL TOOLS · NIGHT MARKET</div>
+          <h1>像素<span>夜市</span></h1>
+          <div class="sub">13 STALLS / 6 SHOPS / ONE PIPELINE</div>
+          <p class="lede">做一张能进游戏的像素图，要逛完六家店：<b>找参考、生成、修整、动画、特效与光、集成</b>。这里是我收藏的 13 个摊位，每家店解决一道工序。点招牌逛店。</p>
+        </div>
+        <div class="board" aria-label="夜市信息">
+          <div class="bh"><span>MARKET INFO</span><span>● OPEN</span></div>
+          <div class="row"><span>STALLS</span><span><b>13</b> 个</span></div>
+          <div class="row"><span>SHOPS</span><span><b>06</b> 家</span></div>
+          <div class="row"><span>MAPPINGS</span><span><b>17</b> 条</span></div>
+          <div class="row"><span>UPDATED</span><span>2026.12.07</span></div>
+        </div>
+      </div>
+
+      <div class="signs" id="signs" role="group" aria-label="按制作阶段逛店"></div>
+      <div class="streetfoot" id="stepnote"><span><i class="dot"></i><b>全部 13 个摊位</b></span><span>·</span><span>覆盖 6 家工序店，点招牌只看一家的货</span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="stalls">
+    <div class="sechead">
+      <span class="no">02 / STALLS</span>
+      <h2>摊位名录<em>TOOL STALLS</em></h2>
+      <p>按工序或类型筛选，也可以直接搜。点摊位拉开卷帘门，看收藏理由和关键能力。</p>
+    </div>
+    <div class="filterbar">
+      <button class="chip on" data-type="">整条街</button>
+      <button class="chip" data-type="资源库">资源库</button>
+      <button class="chip" data-type="AI 生成">AI 生成</button>
+      <button class="chip" data-type="修复规整">修复规整</button>
+      <button class="chip" data-type="动画">动画</button>
+      <button class="chip" data-type="特效音效">特效音效</button>
+      <button class="chip" data-type="打光">打光</button>
+      <button class="chip" data-type="场景渲染">场景渲染</button>
+      <button class="chip" data-type="Agent Skill">Agent Skill</button>
+      <button class="chip" data-type="浏览器工具">浏览器工具</button>
+      <button class="chip" data-type="CLI">CLI</button>
+      <label class="fsearch"><span style="font-family:Silkscreen,monospace;font-size:12px;color:var(--dim2)">FIND</span><input id="q" type="search" placeholder="搜摊位 / 中文名 / 关键词" aria-label="搜索工具"><span class="fcount"><b id="shown">13</b>/13</span></label>
+    </div>
+    <div class="stalls" id="stallslist"></div>
+  </section>
+
+  <footer class="foot" id="about">
+    <div class="big">夜市<span>打烊</span><br>明天再来</div>
+    <div class="col"><b>ABOUT</b>个人收藏页，记录 AI 像素游戏制作流程里真正会打开的工具。不是榜单，不接推广。星数与许可是 2026-12-07 的快照。</div>
+    <div class="col"><b>SOURCE</b>信息来自各仓库 README 与官网；像素街景、招牌与图标为本页程序化绘制。<a href="https://github.com/daobee/AI-Pixel-Collection" target="_blank" rel="noopener">github.com/daobee/AI-Pixel-Collection</a></div>
+    <div class="closing">CLOSING TIME<br><b>02:00 AM</b><br>SEE YOU TOMORROW</div>
+  </footer>
+</div>
+
+<div class="veil" id="veil"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="摊位详情">
+  <div class="shutter"></div>
+  <div class="shead"><span class="lamp" id="lamp"></span><b>STALL</b><strong id="sname">—</strong><button id="sclose" aria-label="关闭">×</button></div>
+  <div class="sheetbody" id="sbody"></div>
+</section>
+
+<script>
+/* ============ 数据 ============ */
+const STEPS=[
+  {n:1,cn:'找参考',en:'REFERENCE',short:'参考',c:'#b8232f',tc:'#fff3e2',r:'-1.6deg',h:'268px',desc:'素材库、灵感、教程、调色板。决定画什么、长什么样。'},
+  {n:2,cn:'生成',en:'GENERATE',short:'生成',c:'#1f4fb8',tc:'#eaf2ff',r:'.8deg',h:'232px',desc:'文生像素、agent 作画、参考图。产出第一版素材。'},
+  {n:3,cn:'修整',en:'CLEAN',short:'修整',c:'#c78a00',tc:'#1a1206',r:'-1deg',h:'292px',desc:'网格对齐、去噪、调色板量化。把「像像素」变成「真像素」。'},
+  {n:4,cn:'动画',en:'ANIMATE',short:'动画',c:'#0b7a48',tc:'#eafff4',r:'1.2deg',h:'248px',desc:'精灵表、动作循环、伪 3D 旋转。让素材动起来。'},
+  {n:5,cn:'特效与光',en:'VFX & LIGHT',short:'特效光',c:'#6b23b0',tc:'#f6ecff',r:'-1.3deg',h:'278px',desc:'粒子、音效、法线贴图、动态打光。给场景加生命力。'},
+  {n:6,cn:'集成',en:'SHIP',short:'集成',c:'#b0226b',tc:'#fff0f7',r:'.9deg',h:'220px',desc:'等距场景、引擎导出、游戏集成。把资产送进游戏。'}
+];
+const TOOLS=[
+ {id:'01',name:'Pixel-Art Supplies',cn:'像素补给站',icon:'book',steps:[1],types:['资源库'],
+  desc:'免费像素资源批发部：1132 个 BMF 位图字体、325 套图像字体、教程，以及一份支持像素艺术的引擎清单。',
+  memo:'做复古 UI 缺字体时先来翻这里。资源老派但扎实，BMF 字体包在别处很少见。',
+  feats:['BMF 位图字体 1132 个','图像字体 325 套','教程与像素游戏引擎清单'],
+  lang:'资源集',license:'各资源分别授权',stars:51,repo:'https://github.com/tajmone/pixel-art-supplies',site:''},
+ {id:'02',name:'Pixel Atlas',cn:'像素星图',icon:'star',steps:[1],types:['资源库','浏览器工具'],
+  desc:'140 万张 16×16 精灵铺成一张可缩放的星图，按颜色检索；另有可玩复古小游戏、像素工坊和 20 个社区工具。',
+  memo:'找参考第一站。中文搜索可用，素材 CC0 可商用；工坊能拿任意精灵试技法。',
+  feats:['140 万张 16×16 精灵','6,194 个可搜索主题','20 个社区工具 + 可玩游戏'],
+  lang:'TypeScript',license:'MPL-2.0',stars:42,repo:'https://github.com/polang233/pixel-atlas',site:'https://pixelatlas.org'},
+ {id:'03',name:'Texel Studio',cn:'逐像素画师',icon:'brush',steps:[2],types:['AI 生成'],
+  desc:'不是扩散模型：AI agent 用笔刷逐像素作画，先生成参考图，再一步步画、回看、修正，可对话修改并导出 autotile。',
+  memo:'目前最接近「AI 当像素画师」的思路。输出调色板受控、边缘干净，适合直接进游戏。',
+  feats:['工具调用式作画，非扩散','对话式局部修改','导出 PNG / 512px / autotile 16 变体'],
+  lang:'Python',license:'自定义许可',stars:275,repo:'https://github.com/EYamanS/texel-studio',site:'https://texel.studio'},
+ {id:'04',name:'Proper Pixel Art',cn:'真像素修复',icon:'grid',steps:[3],types:['修复规整','CLI'],
+  desc:'把生成模型产出的「伪像素图」恢复成真分辨率资产，支持视频与 GIF，自带 Web、CLI 与 Python API。',
+  memo:'修复链路的批量重武器。模型输出网格不规整时，用它兜底最稳。',
+  feats:['自动识别非均匀网格','内容感知降采样','视频 / GIF 批量处理'],
+  lang:'Python',license:'MIT',stars:618,repo:'https://github.com/KennethJAllen/proper-pixel-art',site:''},
+ {id:'05',name:'unfake.js',cn:'浏览器修图师',icon:'browser',steps:[3],types:['修复规整','浏览器工具'],
+  desc:'浏览器里修 AI 像素图：智能比例检测、内容感知降采样、网格吸附；另带一个矢量化模式，能把图标转成 SVG。',
+  memo:'免安装，打开就用。顺手能把像素图标转成矢量，做 UI 时很省事。',
+  feats:['智能检测真实像素比例','多种内容感知降采样','像素修复 + 矢量化双模式'],
+  lang:'JavaScript',license:'MIT',stars:1009,repo:'https://github.com/jenissimo/unfake.js',site:'https://jenissimo.itch.io/unfaker'},
+ {id:'06',name:'Perfect Pixel',cn:'完美网格',icon:'focus',steps:[3],types:['修复规整','CLI'],
+  desc:'自动检测网格，把 AI 像素图对齐到完美网格；OpenCV 与纯 NumPy 双后端，还有现成的 ComfyUI 节点。',
+  memo:'轻量、pip 可装，最适合塞进生成流水线做后处理。',
+  feats:['自动检测最优网格','OpenCV / NumPy 双实现','ComfyUI 节点可直接接入'],
+  lang:'Python',license:'MIT（README 标注）',stars:2405,repo:'https://github.com/theamusing/perfectPixel',site:'https://theamusing.github.io/perfectPixel_webdemo/'},
+ {id:'07',name:'Pixel Iso Render',cn:'等距场景渲染',icon:'cube',steps:[6],types:['场景渲染','CLI'],
+  desc:'用代码按 2:1 等距规则画像素场景：30° 俯视、统一光源、1px 描边、严格调色板，适合快速打底稿。',
+  memo:'不生成美术，生成「透视正确的底稿」。等距地图打样很快，尺寸和光照天然统一。',
+  feats:['严格 2:1 等距投影','统一光源与调色板','场景由坐标列表生成'],
+  lang:'Python',license:'MIT',stars:8,repo:'https://github.com/taiji1985/pixel-iso-render',site:''},
+ {id:'08',name:'Agent Sprite Forge',cn:'精灵锻造厂',icon:'film',steps:[4],types:['动画','Agent Skill'],
+  desc:'一张主图 → 一整套带关键帧、循环、计时的动作精灵表，导出 Godot、Aseprite 或 Web。支持 Claude Code、Codex、Grok。',
+  memo:'收藏里星最多、完成度最高的 Agent Skill。从单张主图到完整动作集，省掉最枯燥的切帧。',
+  feats:['一张主图生成整套动作','关键帧 / 循环 / 计时自动处理','导出 Godot / Aseprite / Web'],
+  lang:'Python',license:'MIT',stars:6579,repo:'https://github.com/0x0funky/agent-sprite-forge',site:''},
+ {id:'09',name:'Anormal VFX Pix',cn:'像素特效工坊',icon:'spark',steps:[5],types:['特效音效','AI 生成','Agent Skill'],
+  desc:'白模四层可组合像素特效引擎：可视化节点编排、AI 文生特效、程序化音效，另有 Minecraft 2D/3D 导出与 WebGL 预览。',
+  memo:'特效领域的异类。节点编排 + 生成 + 音效一条龙，做技能特效时能省掉一整条工具链。',
+  feats:['色板 / 粒子 / 修饰 / 形态四层','AI 文生特效 + 程序化音效','Minecraft 2D/3D 导出'],
+  lang:'JavaScript',license:'MIT',stars:137,repo:'https://github.com/AlanUncommon/anormal-vfx-pix',site:''},
+ {id:'10',name:'sprite-stacking',cn:'伪 3D 切片',icon:'layers',steps:[4],types:['动画','Agent Skill'],
+  desc:'四视图合成可旋转的伪 3D 像素精灵：体素雕刻 → 切片 → 逐层渲染，输出 turntable、GIF 或 HTML 查看器。',
+  memo:'思路简单效果惊艳。适合做道具、载具和需要旋转展示的角色。',
+  feats:['四视图合成体素','切片数量可调，15–48 层','输出 turntable / GIF / HTML'],
+  lang:'Python',license:'MIT',stars:1677,repo:'https://github.com/danielwh2/sprite-stacking',site:''},
+ {id:'11',name:'Sprite Fusion Pixel Snapper',cn:'像素吸附器',icon:'magnet',steps:[3],types:['修复规整','CLI','浏览器工具'],
+  desc:'把像素吸附到完美网格并严格量化调色板；Rust CLI 可批处理，另有在线版和桌面版，尽量保留抖动细节。',
+  memo:'最顺手的「一键真像素」工具。批处理省事，抖动细节保留得好。',
+  feats:['吸附到完美网格','严格调色板量化，可自定义','Rust CLI + 在线版 + 桌面版'],
+  lang:'Rust',license:'MIT',stars:3656,repo:'https://github.com/Hugo-Dz/spritefusion-pixel-snapper',site:'https://www.spritefusion.com/pixel-snapper'},
+ {id:'12',name:'Pixfang',cn:'像素坊',icon:'toolbox',steps:[1,2,4,5,6],types:['资源库','AI 生成','动画','特效音效','打光','浏览器工具'],
+  desc:'免费在线像素工具合集：140 万 CC0 素材、像素生图、角色动画、245 个特效、274 个音效、像素打光，还有可玩游戏与 SKILL 包。',
+  memo:'中文用户的一站式工作台。素材、特效、音效、打光全在网页里；SKILL 包能直接进 Codex。',
+  feats:['140 万张 CC0 素材，中文搜索','生图 / 动画 / 特效 / 音效 / 打光','4 款可玩游戏 + 可下载 SKILL 包'],
+  lang:'网站',license:'素材 CC0',stars:null,repo:'',site:'https://pixfang.online/#games'},
+ {id:'13',name:'Pixel Art Lighter',cn:'像素打光器',icon:'bulb',steps:[5],types:['打光','浏览器工具'],
+  desc:'像素图一键生成法线贴图与光照遮罩，支持手绘修正，导出到 Godot 4；可下载单文件离线运行。',
+  memo:'打光环节的专用工具。法线贴图 + 光照遮罩一条龙，单文件离线也能用。',
+  feats:['自动生成法线贴图与光照遮罩','手绘修正局部朝向','导出 Godot 4 / 离线单文件'],
+  lang:'网站 / 开源',license:'MIT',stars:null,repo:'',site:'https://www.moonfell-rpg.com/pixel-lighter-desktop'}
+];
+
+/* ============ 图标 ============ */
+const ICONS={
+ book:['............','..########..','..#++++++#..','..#+####+#..','..#+#..#+#..','..#+####+#..','..#++++++#..','..#+####+#..','..#+#..#+#..','..#++++++#..','..########..','............'],
+ star:['.....++.....','.....++.....','....+##+....','..++####++..','.##########.','..++####++..','....+##+....','...+####+...','..++....++..','............','............','............'],
+ brush:['.........++.','........+##+','.......+##+.','......+##+..','.....+##+...','....+##+....','...+##+.....','..+##+......','.+##+.......','.####.......','.##.........','.#..........'],
+ grid:['............','.##########.','.#..#..#..#.','.#..#..#..#.','.##########.','.#..#..#..#.','.#..#..#..#.','.##########.','.#..#..#..#.','.#..#..#..#.','.##########.','............'],
+ browser:['............','.##########.','.#++++++++#.','.#+######+#.','.#+######+#.','.#+######+#.','.#+######+#.','.#++++++++#.','.#+#######+.','.#++++++++#.','.##########.','............'],
+ focus:['............','.###....###.','.#........#.','.#........#.','............','............','............','............','.#........#.','.#........#.','.###....###.','............'],
+ cube:['.....####...','....#++++#..','...#+####+#.','..#+#....#+#','.#+#.....#+#','.#+#.....#+#','.#+#.....#+#','.#+#.....#+#','..##.....##.','...########.','............','............'],
+ film:['............','.##########.','.#+#+#+#+#+.','.#++++++++#.','.#+#+#+#+#+.','.#++++++++#.','.#+#+#+#+#+.','.#++++++++#.','.#+#+#+#+#+.','.##########.','............','............'],
+ spark:['.....++.....','....+##+....','....+##+....','..+++##+++..','.+##++++##+.','..+++##+++..','....+##+....','....+##+....','.....++.....','............','............','............'],
+ layers:['............','...######...','..#++++++#..','.#+######+#.','.#+#....#+#.','.#+#....#+#.','.#+######+#.','..#++++++#..','...######...','............','............','............'],
+ magnet:['...##..##...','..####.##...','..####.##...','..####.##...','..####.##...','..####.##...','...##..##...','....####....','.....##.....','.....##.....','............','............'],
+ toolbox:['............','...######...','..#++++++#..','.##########.','.#+#+#+#+#+.','.#++++++++#.','.#+#+#+#+#+.','.#++++++++#.','.##########.','............','............','............'],
+ bulb:['....####....','...##++##...','..##+##+##..','..##+##+##..','..##+##+##..','...##++##...','....####....','.....##.....','.....##.....','....####....','............','............']
+};
+function svgIcon(name,main,hi){
+  const map={'#':main,'+':hi,'-':'#8e85a6'};
+  let r='';ICONS[name].forEach((row,y)=>[...row].forEach((c,x)=>{if(c!=='.')r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${map[c]}"/>`}));
+  return `<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
+}
+function stepColor(n){return STEPS[n-1].c}
+function stallColor(t){return STEPS[t.steps[0]-1].c}
+
+/* ============ 街景 ============ */
+(function(){
+  const c=document.getElementById('streetbg'),x=c.getContext('2d');
+  x.imageSmoothingEnabled=false;
+  const W=320,H=176;
+  const g=x.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#1a0e2c');g.addColorStop(.55,'#2e1644');g.addColorStop(1,'#4a1f4a');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  // stars
+  for(let i=0;i<90;i++){x.fillStyle=i%9===0?'#ffffff':'#3c3f7a';x.fillRect((i*71+13)%W,(i*37)%82,1,1);}
+  // moon
+  x.fillStyle='#ffcf4a';x.fillRect(258,18,7,7);x.fillRect(256,20,11,3);x.fillRect(255,22,13,2);
+  x.fillStyle='#2e1644';x.fillRect(262,17,5,5);
+  // far skyline
+  function skyline(baseY,color,step,seed){
+    let i=0;while(i<W){const w=8+((seed*i*7)%17),h=14+((seed*i*13)%46);
+      x.fillStyle=color;x.fillRect(i,baseY-h,w,h);
+      for(let wy=baseY-h+4;wy<baseY-3;wy+=4)for(let wx=i+2;wx<i+w-2;wx+=4){
+        if((wx+wy+seed)%7<2){x.fillStyle=((wx*wy)%5===0)?'#ffcf4a':'#6a5f9a';x.fillRect(wx,wy,1,1);x.fillStyle=color;}
+      }
+      i+=w+step;}
+  }
+  skyline(120,'#2c1a48',5,3);
+  skyline(132,'#3a2357',8,5);
+  // rooftop details
+  x.fillStyle='#1b1029';x.fillRect(0,120,320,56);
+  // wires
+  x.strokeStyle='#4a2f63';x.lineWidth=1;
+  for(let k=0;k<3;k++){x.beginPath();x.moveTo(0,44+k*9);x.bezierCurveTo(90,55+k*9,210,36+k*9,320,50+k*9);x.stroke();}
+  // ground
+  x.fillStyle='#140b1f';x.fillRect(0,150,320,26);
+  x.fillStyle='#3a2357';x.fillRect(0,150,320,1);
+  // reflections
+  for(let i=0;i<40;i++){x.fillStyle=i%4===0?'#ff5ca8':i%4===1?'#ffcf4a':i%4===2?'#47e6ff':'#6b23b0';x.globalAlpha=.14;x.fillRect((i*29)%320,152+((i*7)%20),2+((i*3)%8),1);x.globalAlpha=1;}
+  // lamp posts
+  [38,150,270].forEach(lx=>{x.fillStyle='#4a2f63';x.fillRect(lx,118,1,34);x.fillStyle='#ffcf4a';x.fillRect(lx-1,116,3,2);x.globalAlpha=.06;x.fillStyle='#ffcf4a';x.beginPath();x.moveTo(lx-10,152);x.lineTo(lx-3,117);x.lineTo(lx+4,117);x.lineTo(lx+11,152);x.fill();x.globalAlpha=1;});
+})();
+
+/* ============ 招牌 ============ */
+const signs=document.getElementById('signs');
+function stepCount(n){return TOOLS.filter(t=>t.steps.includes(n)).length}
+signs.innerHTML=`<button class="sign all on" data-step="0"><span class="num">ALL</span><span class="cn">整条街</span><span class="ct">13 摊</span></button>`+
+ STEPS.map(s=>`<button class="sign" data-step="${s.n}" style="--c:${s.c};--tc:${s.tc};--r:${s.r};--h:${s.h}" title="${s.desc}">
+   <span class="hang"></span><span class="bulb"></span>
+   <span class="num">0${s.n}</span>
+   <span class="cn">${s.cn}</span>
+   <span class="en">${s.en}</span>
+   <span class="ct">${stepCount(s.n)} 摊</span>
+ </button>`).join('');
+
+/* ============ 筛 ============ */
+let state={step:0,type:'',q:''};
+function matches(t){
+  if(state.step&&!t.steps.includes(state.step))return false;
+  if(state.type&&!t.types.includes(state.type))return false;
+  if(state.q){const q=state.q.toLowerCase();if(!(t.name+' '+t.cn+' '+t.desc+' '+t.types.join(' ')).toLowerCase().includes(q))return false;}
+  return true;
+}
+function render(){
+  const list=TOOLS.filter(matches);
+  document.getElementById('shown').textContent=list.length;
+  const box=document.getElementById('stallslist');
+  if(!list.length){box.innerHTML='<div class="empty"><b>NO STALLS</b>这条街今晚没开张，换个工序或清空搜索。</div>';return;}
+  box.innerHTML=list.map(t=>{
+    const c=stallColor(t), s=STEPS[t.steps[0]-1];
+    return `<article class="stall" data-id="${t.id}" style="--c:${c};--tc:${s.tc}" tabindex="0" role="button" aria-label="查看 ${t.name} 摊位">
+      <div class="awning"></div>
+      <span class="idx">${t.id}</span>
+      <div class="in">
+        <div class="head">
+          <span class="ico">${svgIcon(t.icon,'#f7e9c9',c)}</span>
+          <div><h3>${t.name}</h3><span class="cn">${t.cn}</span></div>
+        </div>
+        <p class="desc">${t.desc}</p>
+        <div class="tags">${t.steps.map(n=>`<span class="tag st" style="background:${STEPS[n-1].c};border-color:${STEPS[n-1].c};color:${STEPS[n-1].tc}">${String(n).padStart(2,'0')} ${STEPS[n-1].cn}</span>`).join('')}${t.types.map(x=>`<span class="tag">${x}</span>`).join('')}</div>
+        <div class="meta"><span class="star">${t.stars!==null?'★ '+t.stars.toLocaleString():'—'}</span><span>${t.lang}</span><span>${t.license}</span><span class="open">OPEN</span></div>
+        <div class="links">${t.repo?`<a href="${t.repo}" target="_blank" rel="noopener" data-stop>GITHUB ↗</a>`:''}${t.site?`<a href="${t.site}" target="_blank" rel="noopener" data-stop>SITE ↗</a>`:''}</div>
+      </div>
+    </article>`;
+  }).join('');
+}
+signs.addEventListener('click',e=>{
+  const b=e.target.closest('.sign');if(!b)return;
+  state.step=+b.dataset.step;
+  [...signs.children].forEach(x=>x.classList.toggle('on',x===b));
+  const note=document.getElementById('stepnote');
+  if(state.step){
+    const s=STEPS[state.step-1];
+    note.innerHTML=`<span><i class="dot"></i><b>0${s.n} ${s.cn} · ${stepCount(s.n)} 个摊位</b></span><span>·</span><span>${s.desc}</span>`;
+  }else{
+    note.innerHTML='<span><i class="dot"></i><b>全部 13 个摊位</b></span><span>·</span><span>覆盖 6 家工序店，点招牌只看一家的货</span>';
+  }
+  render();
+  document.getElementById('stalls').scrollIntoView({behavior:'smooth'});
+});
+document.querySelector('.filterbar').addEventListener('click',e=>{
+  const b=e.target.closest('.chip');if(!b)return;
+  state.type=b.dataset.type;
+  document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));
+  render();
+});
+document.getElementById('q').addEventListener('input',e=>{state.q=e.target.value.trim();render()});
+
+/* ============ 卷帘门详情 ============ */
+const sheet=document.getElementById('sheet'),veil=document.getElementById('veil'),sbody=document.getElementById('sbody');
+let lastFocus=null;
+function open(id){
+  const t=TOOLS.find(x=>x.id===id);if(!t)return;
+  lastFocus=document.activeElement;
+  const c=stallColor(t);
+  document.getElementById('lamp').style.setProperty('--c',c);
+  document.getElementById('sname').textContent=t.name;
+  sbody.innerHTML=`
+    <div>
+      <div class="stitle">
+        <span class="ico" style="border-color:${c}">${svgIcon(t.icon,'#f7e9c9',c)}</span>
+        <div><h2>${t.name}</h2><div class="cn">${t.cn} · STALL ${t.id}</div></div>
+      </div>
+      <div class="tags" style="display:flex;gap:5px;flex-wrap:wrap">${t.steps.map(n=>`<span class="tag st" style="background:${STEPS[n-1].c};border:1px solid ${STEPS[n-1].c};color:${STEPS[n-1].tc};font-family:Silkscreen,monospace;font-size:8px;padding:3px 5px">0${n} ${STEPS[n-1].cn}</span>`).join('')}${t.types.map(x=>`<span class="tag" style="border:1px solid var(--line2);color:var(--dim);font-family:Silkscreen,monospace;font-size:8px;padding:3px 5px">${x}</span>`).join('')}</div>
+      <p class="desc" style="margin-top:14px">${t.desc}</p>
+      <div class="label">WHY I KEEP IT / 收藏理由</div>
+      <div class="memo">${t.memo}</div>
+    </div>
+    <div>
+      <div class="label" style="margin-top:0">KEY FEATURES / 关键能力</div>
+      <ul class="feat">${t.feats.map(f=>`<li>${f}</li>`).join('')}</ul>
+      <div class="label">META / 元数据</div>
+      <table class="mtable">
+        <tr><td>STARS</td><td>${t.stars!==null?t.stars.toLocaleString()+'（2026-12-07）':'—'}</td></tr>
+        <tr><td>LANG</td><td>${t.lang}</td></tr>
+        <tr><td>LICENSE</td><td>${t.license}</td></tr>
+        <tr><td>SHOP</td><td>${t.steps.map(n=>'0'+n+' '+STEPS[n-1].cn).join(' / ')}</td></tr>
+      </table>
+      <div class="slinks">${t.repo?`<a href="${t.repo}" target="_blank" rel="noopener">GITHUB ↗</a>`:''}${t.site?`<a class="alt" href="${t.site}" target="_blank" rel="noopener">OPEN SITE ↗</a>`:''}</div>
+    </div>`;
+  sheet.classList.add('on');veil.classList.add('on');document.body.style.overflow='hidden';
+  document.getElementById('sclose').focus();
+}
+function close(){
+  sheet.classList.remove('on');veil.classList.remove('on');document.body.style.overflow='';
+  if(lastFocus)lastFocus.focus();
+}
+document.getElementById('stallslist').addEventListener('click',e=>{
+  if(e.target.closest('[data-stop]'))return;
+  const el=e.target.closest('.stall');if(el)open(el.dataset.id);
+});
+document.getElementById('stallslist').addEventListener('keydown',e=>{
+  if(e.key==='Enter'||e.key===' '){const el=e.target.closest('.stall');if(el){e.preventDefault();open(el.dataset.id)}}
+});
+document.getElementById('sclose').addEventListener('click',close);
+veil.addEventListener('click',close);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+render();
+</script>
+</body>
+</html>
