@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Pixel Collection · 单色索引</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f2eee2; --paper2:#eae4d4; --paper3:#e2dbc8;
+    --ink:#161513; --gray:#625c4e; --line:#c7c0ac; --line2:#a9a18b;
+    --red:#b3261a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--paper);color:var(--ink);font-family:"Noto Sans SC",sans-serif;font-size:15px;line-height:1.7;
+    background-image:
+      linear-gradient(to right,rgba(22,21,19,.035) 1px,transparent 1px),
+      linear-gradient(to bottom,rgba(22,21,19,.035) 1px,transparent 1px);
+    background-size:24px 24px;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--ink);color:var(--paper)}
+  :focus-visible{outline:2px solid var(--red);outline-offset:3px}
+  .mono{font-family:"VT323",monospace}
+  .px{font-family:"Silkscreen",monospace}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 34px}
+
+  /* top strip */
+  .top{display:flex;align-items:center;gap:16px;border-bottom:2px solid var(--ink);padding:10px 0 8px;font-family:"Silkscreen",monospace;font-size:9px;letter-spacing:.1em}
+  .top .mark{width:10px;height:10px;background:var(--ink);box-shadow:2px 2px 0 var(--red)}
+  .top .right{margin-left:auto;display:flex;gap:18px;color:var(--gray)}
+  .top .right b{color:var(--red);font-weight:400}
+
+  /* hero */
+  .hero{display:grid;grid-template-columns:1.25fr .75fr;gap:30px;padding:34px 0 28px;border-bottom:2px solid var(--ink);align-items:end}
+  .mast{font-family:"Press Start 2P",monospace;font-size:clamp(34px,5.6vw,68px);line-height:1.18;letter-spacing:-.03em}
+  .mast .r{color:var(--red)}
+  .mast small{display:block;font-family:"Silkscreen",monospace;font-size:clamp(10px,1.1vw,12px);letter-spacing:.14em;color:var(--gray);margin-top:16px}
+  .hero-cn{font-family:"Noto Serif SC",serif;font-weight:900;font-size:clamp(20px,2.4vw,29px);line-height:1.5;margin:18px 0 10px}
+  .hero-lede{max-width:47ch;color:#3c382f;font-size:15px}
+  .hero-lede b{background:var(--ink);color:var(--paper);padding:0 3px;font-weight:500}
+  .hero-meta{display:flex;gap:22px;margin-top:16px;font-family:"Silkscreen",monospace;font-size:9px;letter-spacing:.06em;color:var(--gray);flex-wrap:wrap}
+  .hero-meta b{color:var(--ink);font-size:11px}
+
+  .plate{position:relative;border:2px solid var(--ink);background:var(--paper2);padding:10px;box-shadow:7px 7px 0 var(--ink)}
+  .plate .inner{border:1px solid var(--ink);background:var(--paper);position:relative;overflow:hidden}
+  .plate canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+  .plate .tag{position:absolute;left:0;top:0;background:var(--ink);color:var(--paper);font-family:"Silkscreen",monospace;font-size:8px;padding:4px 7px;letter-spacing:.1em}
+  .plate .cap{display:flex;justify-content:space-between;font-family:"Silkscreen",monospace;font-size:9px;letter-spacing:.06em;padding:9px 2px 0;color:var(--gray)}
+  .plate .cap b{color:var(--red);font-weight:400}
+  .plate .corner{position:absolute;width:8px;height:8px;border:1px solid var(--ink)}
+  .plate .corner.tl{left:-2px;top:-2px;border-right:0;border-bottom:0}
+  .plate .corner.tr{right:-2px;top:-2px;border-left:0;border-bottom:0}
+  .plate .corner.bl{left:-2px;bottom:-2px;border-right:0;border-top:0}
+  .plate .corner.br{right:-2px;bottom:-2px;border-left:0;border-top:0}
+
+  /* section header */
+  .sec{padding:34px 0 0}
+  .sechead{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--ink);padding-bottom:7px;margin-bottom:16px;flex-wrap:wrap}
+  .sechead .no{font-family:"Silkscreen",monospace;font-size:10px;letter-spacing:.12em;color:var(--red)}
+  .sechead h2{font-family:"Noto Serif SC",serif;font-weight:900;font-size:22px;letter-spacing:.02em}
+  .sechead h2 em{font-family:"Silkscreen",monospace;font-style:normal;font-size:11px;letter-spacing:.12em;margin-left:10px;color:var(--gray);font-weight:400}
+  .sechead p{margin-left:auto;color:var(--gray);font-size:14px;max-width:48ch;text-align:right}
+  @media(max-width:760px){.sechead p{margin-left:0;text-align:left}}
+
+  /* pipeline stamps */
+  .stamps{display:grid;grid-template-columns:repeat(7,1fr);border:2px solid var(--ink);background:var(--paper2)}
+  .stamp{position:relative;border-right:1px solid var(--ink);padding:13px 11px 11px;text-align:left;min-height:132px;transition:background .08s}
+  .stamp:last-child{border-right:0}
+  .stamp:hover{background:var(--paper3)}
+  .stamp .no{font-family:"Press Start 2P",monospace;font-size:13px;color:var(--line2)}
+  .stamp .cn{display:block;font-family:"Noto Serif SC",serif;font-weight:900;font-size:17px;margin-top:9px;line-height:1.3}
+  .stamp .en{display:block;font-family:"Silkscreen",monospace;font-size:9px;letter-spacing:.08em;color:var(--gray);margin-top:3px}
+  .stamp .ct{display:block;margin-top:10px;font-family:"VT323",monospace;font-size:18px;color:var(--gray)}
+  .stamp .ct b{color:var(--ink);font-weight:400}
+  .stamp .ico{position:absolute;right:9px;top:10px;width:20px;height:20px;opacity:.55}
+  .stamp .ico svg{width:100%;height:100%;display:block}
+  .stamp.on{background:var(--ink);color:var(--paper)}
+  .stamp.on .no{color:var(--red)}
+  .stamp.on .en,.stamp.on .ct{color:#b9b2a1}
+  .stamp.on .ct b{color:var(--paper)}
+  .stamp.on .ico{opacity:1;filter:invert(1)}
+  .stamp.all{display:flex;flex-direction:column;justify-content:center;text-align:center}
+  .stamp.all .cn{font-size:15px;margin-top:4px}
+  .stamp.all .no{font-size:10px;color:var(--gray)}
+  .stamp.all.on .no{color:var(--red)}
+
+  /* filter line */
+  .filterbar{display:flex;align-items:center;gap:14px;padding:14px 0;flex-wrap:wrap;border-bottom:1px solid var(--line2)}
+  .ftabs{display:flex;gap:2px;flex-wrap:wrap}
+  .ftab{font-family:"Silkscreen",monospace;font-size:10px;letter-spacing:.04em;padding:5px 8px;border:1px solid transparent;color:var(--gray)}
+  .ftab:hover{border-color:var(--line2);color:var(--ink)}
+  .ftab.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .fsearch{margin-left:auto;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--ink);padding:3px 2px;min-width:220px}
+  .fsearch input{width:100%;border:0;background:none;outline:0;font:inherit;font-size:13px;color:var(--ink)}
+  .fsearch input::placeholder{color:var(--line2)}
+  .fcount{font-family:"VT323",monospace;font-size:19px;color:var(--gray);white-space:nowrap}
+  .fcount b{color:var(--red);font-weight:400}
+
+  /* entries */
+  .entries{display:grid;grid-template-columns:1fr 1fr;column-gap:34px;margin-top:6px}
+  .entry{display:grid;grid-template-columns:34px 48px 1fr;gap:12px;padding:16px 8px 15px 0;border-bottom:1px solid var(--line);cursor:pointer;position:relative;transition:background .08s}
+  .entry:nth-child(odd){border-right:1px solid var(--line);padding-right:22px}
+  .entry:nth-child(even){padding-left:10px}
+  .entry:hover{background:var(--ink);color:var(--paper)}
+  .entry:hover .no{color:var(--red)}
+  .entry:hover .desc{color:#cfc8b8}
+  .entry:hover .tag{border-color:#7c7565;color:#cfc8b8}
+  .entry:hover .side{color:#b9b2a1}
+  .entry:hover .ico{border-color:var(--paper)}
+  .entry:hover .ico svg{filter:invert(1)}
+  .entry:hover .open{color:var(--paper)}
+  .entry .no{font-family:"Silkscreen",monospace;font-size:10px;color:var(--line2);padding-top:3px}
+  .entry .ico{width:48px;height:48px;border:1px solid var(--ink);display:grid;place-items:center;padding:5px;background:transparent}
+  .entry .ico svg{width:100%;height:100%;display:block;image-rendering:pixelated}
+  .entry h3{font-size:15px;font-weight:900;line-height:1.35;display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+  .entry h3 em{font-style:normal;font-family:"Noto Serif SC",serif;font-weight:700;font-size:13px;color:var(--gray)}
+  .entry:hover h3 em{color:#cfc8b8}
+  .entry .desc{font-size:13px;line-height:1.6;color:#4a4539;margin:3px 0 7px}
+  .entry .tags{display:flex;gap:4px;flex-wrap:wrap}
+  .entry .tag{font-family:"Silkscreen",monospace;font-size:8.5px;letter-spacing:.03em;padding:2px 4px;border:1px solid var(--line2);color:var(--gray)}
+  .entry .tag.st{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .entry:hover .tag.st{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+  .entry .side{grid-column:3;display:flex;gap:9px;align-items:center;margin-top:7px;font-family:"Silkscreen",monospace;font-size:9px;color:var(--gray);letter-spacing:.03em}
+  .entry .side .star{color:var(--red)}
+  .entry:hover .side .star{color:var(--red)}
+  .entry .open{margin-left:auto;color:var(--line2);font-size:8px}
+  .empty{grid-column:1/-1;padding:40px;border:1px dashed var(--line2);text-align:center;color:var(--gray)}
+  .empty b{font-family:"Press Start 2P",monospace;font-size:11px;display:block;margin-bottom:8px;color:var(--red)}
+
+  /* detail card */
+  .veil{position:fixed;inset:0;background:rgba(22,21,19,.55);z-index:70;opacity:0;pointer-events:none;transition:opacity .14s}
+  .veil.on{opacity:1;pointer-events:auto}
+  .cardmodal{position:fixed;z-index:80;left:50%;top:50%;transform:translate(-50%,-46%) scale(.98);width:min(760px,calc(100% - 32px));max-height:86vh;background:var(--paper);border:2px solid var(--ink);box-shadow:10px 10px 0 rgba(22,21,19,.9);opacity:0;pointer-events:none;transition:opacity .14s,transform .14s steps(3);display:flex;flex-direction:column}
+  .cardmodal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+  .cmhead{display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--ink);padding:9px 12px;font-family:"Silkscreen",monospace;font-size:9px;letter-spacing:.1em}
+  .cmhead b{color:var(--red);font-weight:400}
+  .cmhead button{margin-left:auto;width:26px;height:26px;border:1px solid var(--ink);line-height:1}
+  .cmhead button:hover{background:var(--ink);color:var(--paper)}
+  .cmbody{padding:22px;overflow:auto}
+  .cmtop{display:grid;grid-template-columns:64px 1fr auto;gap:15px;align-items:start;border-bottom:1px solid var(--ink);padding-bottom:14px}
+  .cmtop .ico{width:64px;height:64px;border:1px solid var(--ink);display:grid;place-items:center;padding:7px}
+  .cmtop .ico svg{width:100%;height:100%}
+  .cmtop h2{font-family:"Noto Serif SC",serif;font-weight:900;font-size:24px;line-height:1.3}
+  .cmtop .cn{font-size:13px;color:var(--gray);margin-top:2px}
+  .stampmark{font-family:"Silkscreen",monospace;font-size:8px;color:var(--red);border:2px solid var(--red);padding:6px 7px;transform:rotate(-7deg);text-align:center;line-height:1.6;letter-spacing:.08em}
+  .cmdesc{font-size:14px;color:#3c382f;margin:14px 0}
+  .cmlabel{font-family:"Silkscreen",monospace;font-size:8px;letter-spacing:.12em;color:var(--red);margin:16px 0 6px}
+  .memo{border-left:3px solid var(--ink);padding:2px 0 2px 12px;font-family:"Noto Serif SC",serif;font-size:15px;line-height:1.8}
+  .feat{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+  .feat li{font-size:13px;padding-left:13px;position:relative;color:#3c382f}
+  .feat li::before{content:"";position:absolute;left:0;top:.6em;width:5px;height:5px;background:var(--ink)}
+  .metatable{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:2px}
+  .metatable td{padding:5px 0;border-bottom:1px dotted var(--line2);color:var(--gray)}
+  .metatable td:first-child{width:80px;font-family:"Silkscreen",monospace;font-size:8px;letter-spacing:.06em}
+  .cmlinks{display:flex;gap:8px;margin-top:18px}
+  .cmlinks a{flex:1;text-align:center;font-family:"Silkscreen",monospace;font-size:9px;padding:10px;border:1px solid var(--ink);background:var(--ink);color:var(--paper)}
+  .cmlinks a.alt{background:transparent;color:var(--ink)}
+  .cmlinks a:hover{background:var(--red);border-color:var(--red);color:#fff}
+
+  /* footer */
+  .foot{margin-top:46px;border-top:2px solid var(--ink);padding:22px 0 50px;display:flex;gap:30px;flex-wrap:wrap;align-items:flex-start}
+  .foot .big{font-family:"Press Start 2P",monospace;font-size:15px;line-height:1.7}
+  .foot .big .r{color:var(--red)}
+  .foot .col{max-width:34ch;font-size:12px;color:var(--gray)}
+  .foot .col b{display:block;font-family:"Silkscreen",monospace;font-size:8px;letter-spacing:.1em;color:var(--ink);margin-bottom:5px}
+  .foot a{border-bottom:1px solid var(--line2)}
+  .foot a:hover{color:var(--red);border-color:var(--red)}
+  .barcode{margin-left:auto;display:flex;gap:2px;align-items:flex-end;height:46px}
+  .barcode i{display:block;width:2px;background:var(--ink)}
+  .barcode + .bcode{font-family:"Silkscreen",monospace;font-size:7px;color:var(--gray);align-self:flex-end}
+
+  @media(max-width:1040px){
+    .hero{grid-template-columns:1fr;align-items:start}
+    .plate{max-width:420px}
+    .entries{grid-template-columns:1fr}
+    .entry:nth-child(odd){border-right:0;padding-right:8px}
+    .entry:nth-child(even){padding-left:0}
+    .stamps{grid-template-columns:repeat(4,1fr)}
+    .stamp:nth-child(4){border-right:0}
+    .stamp:nth-child(n+5){border-top:1px solid var(--ink)}
+  }
+  @media(max-width:700px){
+    .wrap{padding:0 18px}
+    .top .right{display:none}
+    .top{gap:10px}
+    .mast{font-size:clamp(30px,10vw,44px)}
+    .top .right span:nth-child(2){display:none}
+    .stamps{grid-template-columns:repeat(2,1fr)}
+    .stamp:nth-child(2n){border-right:0}
+    .stamp:nth-child(n+3){border-top:1px solid var(--ink)}
+    .entry{grid-template-columns:26px 42px 1fr;gap:9px}
+    .entry .ico{width:42px;height:42px;padding:4px}
+    .feat{grid-template-columns:1fr}
+    .cmtop{grid-template-columns:52px 1fr}
+    .cmtop .stampmark{display:none}
+    .fsearch{margin-left:0;width:100%}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* ---- readability floor (lint pass) ---- */
+  .top,.hero-meta,.hero-meta b,.plate .cap,.stamp .en,.sechead .no,.ftab,.entry .tag,.entry .side,.cmlabel,.metatable td:first-child,.foot .col b,.bcode,.stampmark{font-size:12px}
+  .entry .desc,.cmdesc,.feat li,.sechead p,.fsearch input{font-size:14px}
+  .entry .side{flex-wrap:wrap;row-gap:2px}
+  .metatable td:first-child{width:96px}
+  .stamp .no{color:#6a6354}
+  .stamp.on .no{color:#ff8a76}
+  .cmlinks a,.ilinks a{font-size:12px}
+  .entry .open{font-size:12px}
+  .fcount{font-size:20px}
+  .plate .tag,.sechead h2 em,.stamp.all .no,.entry .no,.bcode,.cmhead,.cmhead b,.cmhead span{font-size:12px}
+  .cmhead button{font-size:15px}
+  .stamp.all.on .no{color:#ff8a76}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <span class="mark"></span>
+    <span>AI PIXEL COLLECTION</span>
+    <span style="color:var(--gray)">/</span>
+    <span>PRIVATE INDEX</span>
+    <div class="right">
+      <span>EST. 2026</span>
+      <span>NO. <b>001</b></span>
+      <span>SHEET 1 / 1</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1 class="mast">PIXEL<br>INDEX<span class="r">.</span>
+        <small>AI PIXEL TOOLS / 私人索引</small>
+      </h1>
+      <p class="hero-cn">十三个工具，六个制作阶段，<br>从找参考到把资产送进游戏。</p>
+      <p class="hero-lede">这不是榜单，是一份会反复翻的工作索引。每一件工具都标了它站在流水线的哪一步：<b>找参考 → 生成 → 修整 → 动画 → 特效与光 → 集成</b>。点阶段看该用谁，点条目看为什么留下它。</p>
+      <div class="hero-meta">
+        <span><b>13</b> ENTRIES</span>
+        <span><b>06</b> STAGES</span>
+        <span><b>17</b> MAPPINGS</span>
+        <span><b>2026.12.07</b> UPDATED</span>
+      </div>
+    </div>
+    <figure class="plate" aria-hidden="true">
+      <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+      <div class="inner">
+        <span class="tag">FIG. 01 — PLACE A PIXEL</span>
+        <canvas id="hand" width="26" height="22"></canvas>
+      </div>
+      <figcaption class="cap"><span>1-BIT / 2 COLORS</span><b>1 PIXEL = 1 DECISION</b></figcaption>
+    </figure>
+  </section>
+
+  <section class="sec" id="pipeline">
+    <div class="sechead">
+      <span class="no">SECTION 01</span>
+      <h2>制作阶段<em>PIPELINE</em></h2>
+      <p>六个阶段是一条生产线。点一枚印章，下面的索引只保留服务这一步的条目。</p>
+    </div>
+    <div class="stamps" id="stamps" role="group" aria-label="按制作阶段筛选"></div>
+  </section>
+
+  <section class="sec" id="index">
+    <div class="sechead">
+      <span class="no">SECTION 02</span>
+      <h2>条目索引<em>ENTRIES A–M</em></h2>
+      <p>按类型或关键词过滤。点条目打开收藏卡，里面有收藏理由和关键能力。</p>
+    </div>
+    <div class="filterbar">
+      <div class="ftabs" id="ftabs"></div>
+      <label class="fsearch"><span class="px" style="font-size:12px;color:var(--gray)">FIND</span><input id="q" type="search" placeholder="工具 / 中文名 / 关键词" aria-label="搜索工具"></label>
+      <span class="fcount"><b id="shown">13</b> / 13</span>
+    </div>
+    <div class="entries" id="entries"></div>
+  </section>
+
+  <footer class="foot" id="about">
+    <div class="big">MAKE<br>PIXELS<span class="r">.</span><br>SHIP<span class="r">.</span></div>
+    <div class="col"><b>ABOUT</b>个人收藏索引，记录 AI 像素游戏制作流程里真正会打开的工具。不是榜单，不接推广。星数与许可为 2026-12-07 快照。</div>
+    <div class="col"><b>SOURCE</b>信息来自各仓库 README 与官网。图标与插图为本页程序化绘制。<a href="https://github.com/daobee/AI-Pixel-Collection" target="_blank" rel="noopener">github.com/daobee/AI-Pixel-Collection</a></div>
+    <div class="barcode" aria-hidden="true"></div>
+    <div class="bcode">2026-12-07<br>PRIVATE COPY</div>
+  </footer>
+</div>
+
+<div class="veil" id="veil"></div>
+<div class="cardmodal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <div class="cmhead"><b>INDEX CARD</b><span id="mid">—</span><button id="mclose" aria-label="关闭">×</button></div>
+  <div class="cmbody" id="mbody"></div>
+</div>
+
+<script>
+/* ============ 数据 ============ */
+const STEPS=[
+  {n:1,cn:'找参考',en:'REFERENCE',desc:'素材库、灵感、教程、调色板。决定画什么、长什么样。'},
+  {n:2,cn:'生成',en:'GENERATE',desc:'文生像素、agent 作画、参考图。产出第一版素材。'},
+  {n:3,cn:'修整',en:'CLEAN',desc:'网格对齐、去噪、调色板量化。把「像像素」变成「真像素」。'},
+  {n:4,cn:'动画',en:'ANIMATE',desc:'精灵表、动作循环、伪 3D 旋转。让素材动起来。'},
+  {n:5,cn:'特效与光',en:'VFX & LIGHT',desc:'粒子、音效、法线贴图、动态打光。给场景加生命力。'},
+  {n:6,cn:'集成',en:'SHIP',desc:'等距场景、引擎导出、游戏集成。把资产送进游戏。'}
+];
+const TOOLS=[
+ {id:'01',name:'Pixel-Art Supplies',cn:'像素补给站',icon:'book',steps:[1],types:['资源库'],
+  desc:'免费像素资源批发部：1132 个 BMF 位图字体、325 套图像字体、教程，以及一份支持像素艺术的引擎清单。',
+  memo:'做复古 UI 缺字体时先来翻这里。资源老派但扎实，BMF 字体包在别处很少见。',
+  feats:['BMF 位图字体 1132 个','图像字体 325 套','教程与像素游戏引擎清单'],
+  lang:'资源集',license:'各资源分别授权',stars:51,repo:'https://github.com/tajmone/pixel-art-supplies',site:''},
+ {id:'02',name:'Pixel Atlas',cn:'像素星图',icon:'star',steps:[1],types:['资源库','浏览器工具'],
+  desc:'140 万张 16×16 精灵铺成一张可缩放的星图，按颜色检索；另有可玩复古小游戏、像素工坊和 20 个社区工具。',
+  memo:'找参考第一站。中文搜索可用，素材 CC0 可商用；工坊能拿任意精灵试技法。',
+  feats:['140 万张 16×16 精灵','6,194 个可搜索主题','20 个社区工具 + 可玩游戏'],
+  lang:'TypeScript',license:'MPL-2.0',stars:42,repo:'https://github.com/polang233/pixel-atlas',site:'https://pixelatlas.org'},
+ {id:'03',name:'Texel Studio',cn:'逐像素画师',icon:'brush',steps:[2],types:['AI 生成'],
+  desc:'不是扩散模型：AI agent 用笔刷逐像素作画，先生成参考图，再一步步画、回看、修正，可对话修改并导出 autotile。',
+  memo:'目前最接近「AI 当像素画师」的思路。输出调色板受控、边缘干净，适合直接进游戏。',
+  feats:['工具调用式作画，非扩散','对话式局部修改','导出 PNG / 512px / autotile 16 变体'],
+  lang:'Python',license:'自定义许可',stars:275,repo:'https://github.com/EYamanS/texel-studio',site:'https://texel.studio'},
+ {id:'04',name:'Proper Pixel Art',cn:'真像素修复',icon:'grid',steps:[3],types:['修复规整','CLI'],
+  desc:'把生成模型产出的「伪像素图」恢复成真分辨率资产，支持视频与 GIF，自带 Web、CLI 与 Python API。',
+  memo:'修复链路的批量重武器。模型输出网格不规整时，用它兜底最稳。',
+  feats:['自动识别非均匀网格','内容感知降采样','视频 / GIF 批量处理'],
+  lang:'Python',license:'MIT',stars:618,repo:'https://github.com/KennethJAllen/proper-pixel-art',site:''},
+ {id:'05',name:'unfake.js',cn:'浏览器修图师',icon:'browser',steps:[3],types:['修复规整','浏览器工具'],
+  desc:'浏览器里修 AI 像素图：智能比例检测、内容感知降采样、网格吸附；另带一个矢量化模式，能把图标转成 SVG。',
+  memo:'免安装，打开就用。顺手能把像素图标转成矢量，做 UI 时很省事。',
+  feats:['智能检测真实像素比例','多种内容感知降采样','像素修复 + 矢量化双模式'],
+  lang:'JavaScript',license:'MIT',stars:1009,repo:'https://github.com/jenissimo/unfake.js',site:'https://jenissimo.itch.io/unfaker'},
+ {id:'06',name:'Perfect Pixel',cn:'完美网格',icon:'focus',steps:[3],types:['修复规整','CLI'],
+  desc:'自动检测网格，把 AI 像素图对齐到完美网格；OpenCV 与纯 NumPy 双后端，还有现成的 ComfyUI 节点。',
+  memo:'轻量、pip 可装，最适合塞进生成流水线做后处理。',
+  feats:['自动检测最优网格','OpenCV / NumPy 双实现','ComfyUI 节点可直接接入'],
+  lang:'Python',license:'MIT（README 标注）',stars:2405,repo:'https://github.com/theamusing/perfectPixel',site:'https://theamusing.github.io/perfectPixel_webdemo/'},
+ {id:'07',name:'Pixel Iso Render',cn:'等距场景渲染',icon:'cube',steps:[6],types:['场景渲染','CLI'],
+  desc:'用代码按 2:1 等距规则画像素场景：30° 俯视、统一光源、1px 描边、严格调色板，适合快速打底稿。',
+  memo:'不生成美术，生成「透视正确的底稿」。等距地图打样很快，尺寸和光照天然统一。',
+  feats:['严格 2:1 等距投影','统一光源与调色板','场景由坐标列表生成'],
+  lang:'Python',license:'MIT',stars:8,repo:'https://github.com/taiji1985/pixel-iso-render',site:''},
+ {id:'08',name:'Agent Sprite Forge',cn:'精灵锻造厂',icon:'film',steps:[4],types:['动画','Agent Skill'],
+  desc:'一张主图 → 一整套带关键帧、循环、计时的动作精灵表，导出 Godot、Aseprite 或 Web。支持 Claude Code、Codex、Grok。',
+  memo:'收藏里星最多、完成度最高的 Agent Skill。从单张主图到完整动作集，省掉最枯燥的切帧。',
+  feats:['一张主图生成整套动作','关键帧 / 循环 / 计时自动处理','导出 Godot / Aseprite / Web'],
+  lang:'Python',license:'MIT',stars:6579,repo:'https://github.com/0x0funky/agent-sprite-forge',site:''},
+ {id:'09',name:'Anormal VFX Pix',cn:'像素特效工坊',icon:'spark',steps:[5],types:['特效音效','AI 生成','Agent Skill'],
+  desc:'白模四层可组合像素特效引擎：可视化节点编排、AI 文生特效、程序化音效，另有 Minecraft 2D/3D 导出与 WebGL 预览。',
+  memo:'特效领域的异类。节点编排 + 生成 + 音效一条龙，做技能特效时能省掉一整条工具链。',
+  feats:['色板 / 粒子 / 修饰 / 形态四层','AI 文生特效 + 程序化音效','Minecraft 2D/3D 导出'],
+  lang:'JavaScript',license:'MIT',stars:137,repo:'https://github.com/AlanUncommon/anormal-vfx-pix',site:''},
+ {id:'10',name:'sprite-stacking',cn:'伪 3D 切片',icon:'layers',steps:[4],types:['动画','Agent Skill'],
+  desc:'四视图合成可旋转的伪 3D 像素精灵：体素雕刻 → 切片 → 逐层渲染，输出 turntable、GIF 或 HTML 查看器。',
+  memo:'思路简单效果惊艳。适合做道具、载具和需要旋转展示的角色。',
+  feats:['四视图合成体素','切片数量可调，15–48 层','输出 turntable / GIF / HTML'],
+  lang:'Python',license:'MIT',stars:1677,repo:'https://github.com/danielwh2/sprite-stacking',site:''},
+ {id:'11',name:'Sprite Fusion Pixel Snapper',cn:'像素吸附器',icon:'magnet',steps:[3],types:['修复规整','CLI','浏览器工具'],
+  desc:'把像素吸附到完美网格并严格量化调色板；Rust CLI 可批处理，另有在线版和桌面版，尽量保留抖动细节。',
+  memo:'最顺手的「一键真像素」工具。批处理省事，抖动细节保留得好。',
+  feats:['吸附到完美网格','严格调色板量化，可自定义','Rust CLI + 在线版 + 桌面版'],
+  lang:'Rust',license:'MIT',stars:3656,repo:'https://github.com/Hugo-Dz/spritefusion-pixel-snapper',site:'https://www.spritefusion.com/pixel-snapper'},
+ {id:'12',name:'Pixfang',cn:'像素坊',icon:'toolbox',steps:[1,2,4,5,6],types:['资源库','AI 生成','动画','特效音效','打光','浏览器工具'],
+  desc:'免费在线像素工具合集：140 万 CC0 素材、像素生图、角色动画、245 个特效、274 个音效、像素打光，还有可玩游戏与 SKILL 包。',
+  memo:'中文用户的一站式工作台。素材、特效、音效、打光全在网页里；SKILL 包能直接进 Codex。',
+  feats:['140 万张 CC0 素材，中文搜索','生图 / 动画 / 特效 / 音效 / 打光','4 款可玩游戏 + 可下载 SKILL 包'],
+  lang:'网站',license:'素材 CC0',stars:null,repo:'',site:'https://pixfang.online/#games'},
+ {id:'13',name:'Pixel Art Lighter',cn:'像素打光器',icon:'bulb',steps:[5],types:['打光','浏览器工具'],
+  desc:'像素图一键生成法线贴图与光照遮罩，支持手绘修正，导出到 Godot 4；可下载单文件离线运行。',
+  memo:'打光环节的专用工具。法线贴图 + 光照遮罩一条龙，单文件离线也能用。',
+  feats:['自动生成法线贴图与光照遮罩','手绘修正局部朝向','导出 Godot 4 / 离线单文件'],
+  lang:'网站 / 开源',license:'MIT',stars:null,repo:'',site:'https://www.moonfell-rpg.com/pixel-lighter-desktop'}
+];
+
+/* ============ 图标 ============ */
+const ICONS={
+ book:['............','..########..','..#++++++#..','..#+####+#..','..#+#..#+#..','..#+####+#..','..#++++++#..','..#+####+#..','..#+#..#+#..','..#++++++#..','..########..','............'],
+ star:['.....++.....','.....++.....','....+##+....','..++####++..','.##########.','..++####++..','....+##+....','...+####+...','..++....++..','............','............','............'],
+ brush:['.........++.','........+##+','.......+##+.','......+##+..','.....+##+...','....+##+....','...+##+.....','..+##+......','.+##+.......','.####.......','.##.........','.#..........'],
+ grid:['............','.##########.','.#..#..#..#.','.#..#..#..#.','.##########.','.#..#..#..#.','.#..#..#..#.','.##########.','.#..#..#..#.','.#..#..#..#.','.##########.','............'],
+ browser:['............','.##########.','.#++++++++#.','.#+######+#.','.#+######+#.','.#+######+#.','.#+######+#.','.#++++++++#.','.#+#######+.','.#++++++++#.','.##########.','............'],
+ focus:['............','.###....###.','.#........#.','.#........#.','............','............','............','............','.#........#.','.#........#.','.###....###.','............'],
+ cube:['.....####...','....#++++#..','...#+####+#.','..#+#....#+#','.#+#.....#+#','.#+#.....#+#','.#+#.....#+#','.#+#.....#+#','..##.....##.','...########.','............','............'],
+ film:['............','.##########.','.#+#+#+#+#+.','.#++++++++#.','.#+#+#+#+#+.','.#++++++++#.','.#+#+#+#+#+.','.#++++++++#.','.#+#+#+#+#+.','.##########.','............','............'],
+ spark:['.....++.....','....+##+....','....+##+....','..+++##+++..','.+##++++##+.','..+++##+++..','....+##+....','....+##+....','.....++.....','............','............','............'],
+ layers:['............','...######...','..#++++++#..','.#+######+#.','.#+#....#+#.','.#+#....#+#.','.#+######+#.','..#++++++#..','...######...','............','............','............'],
+ magnet:['...##..##...','..####.##...','..####.##...','..####.##...','..####.##...','..####.##...','...##..##...','....####....','.....##.....','.....##.....','............','............'],
+ toolbox:['............','...######...','..#++++++#..','.##########.','.#+#+#+#+#+.','.#++++++++#.','.#+#+#+#+#+.','.#++++++++#.','.##########.','............','............','............'],
+ bulb:['....####....','...##++##...','..##+##+##..','..##+##+##..','..##+##+##..','...##++##...','....####....','.....##.....','.....##.....','....####....','............','............']
+};
+const STEPICONS=['eye','brush','grid','film','spark','plug'];
+const STEPMATS={
+ eye:['............','..####......','.#....#.....','.#.##.#.....','.#....#.....','..####......','............','...####.....','..#....#....','..#....#....','...####.....','............'],
+ brush:ICONS.brush,
+ grid:ICONS.grid,
+ film:ICONS.film,
+ spark:ICONS.spark,
+ plug:['............','..########..','..#......#..','..#.####.#..','..#......#..','..########..','.....##.....','.....##.....','..########..','..#......#..','..########..','............']
+};
+function svgIcon(mat,ink,paper){
+  const map={'#':ink,'+':paper,'-':'#8a8371'};
+  let r='';mat.forEach((row,y)=>[...row].forEach((c,x)=>{if(c!=='.')r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${map[c]}"/>`}));
+  return `<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
+}
+
+/* ============ hero hand ============ */
+(function(){
+  const c=document.getElementById('hand'),x=c.getContext('2d');
+  const ink='#161513',paper='#f2eee2',red='#c93424';
+  const W=26,H=22;
+  x.fillStyle=paper;x.fillRect(0,0,W,H);
+  // graph grid
+  x.fillStyle='rgba(22,21,19,.10)';
+  for(let i=0;i<W;i++){x.fillRect(i,0,1,1);x.fillRect(i,H-1,1,1);}
+  for(let j=0;j<H;j++){x.fillRect(0,j,1,1);x.fillRect(W-1,j,1,1);}
+  for(let i=2;i<W;i+=2){for(let j=2;j<H;j+=2){x.fillRect(i,j,1,1);}}
+  const hand=[
+   '.....##...........',
+   '....####..........',
+   '....#.##..........',
+   '....#.##..........',
+   '....#.##..........',
+   '....#.##..........',
+   '....#.########....',
+   '....#.##########..',
+   '....#.##########..',
+   '....###########...',
+   '.....##########...',
+   '.....#########....',
+   '......########....',
+   '......#######.....',
+   '.......######.....',
+   '.......#####......',
+   '........####......'
+  ];
+  const ox=3,oy=2;
+  hand.forEach((row,y)=>[...row].forEach((ch,i)=>{if(ch==='#'){x.fillStyle=ink;x.fillRect(ox+i,oy+y,1,1);}}));
+  // the one red pixel being placed
+  x.fillStyle=red;x.fillRect(ox+5,oy+1,1,1);
+  // registration brackets
+  x.fillStyle=ink;
+  x.fillRect(2,H-4,6,1);x.fillRect(2,H-5,1,1);x.fillRect(7,H-5,1,1);
+  x.fillRect(W-8,H-4,6,1);x.fillRect(W-8,H-5,1,1);x.fillRect(W-3,H-5,1,1);
+})();
+
+/* ============ render ============ */
+const stamps=document.getElementById('stamps');
+function count(n){return TOOLS.filter(t=>t.steps.includes(n)).length}
+stamps.innerHTML=`<button class="stamp all on" data-step="0"><span class="no">ALL</span><span class="cn">全部条目</span><span class="ct"><b>13</b> TOOLS</span></button>`+
+ STEPS.map(s=>`<button class="stamp" data-step="${s.n}" title="${s.desc}"><span class="ico">${svgIcon(STEPMATS[STEPICONS[s.n-1]],'#161513','#f2eee2')}</span><span class="no">0${s.n}</span><span class="cn">${s.cn}</span><span class="en">${s.en}</span><span class="ct"><b>${count(s.n)}</b> TOOLS</span></button>`).join('');
+
+const TYPES=['全部','资源库','AI 生成','修复规整','动画','特效音效','打光','场景渲染','Agent Skill','浏览器工具','CLI'];
+const ftabs=document.getElementById('ftabs');
+ftabs.innerHTML=TYPES.map((t,i)=>`<button class="ftab${i===0?' on':''}" data-type="${i===0?'':t}">${t}</button>`).join('');
+
+let state={step:0,type:'',q:''};
+function matches(t){
+  if(state.step&&!t.steps.includes(state.step))return false;
+  if(state.type&&!t.types.includes(state.type))return false;
+  if(state.q){const q=state.q.toLowerCase();if(!(t.name+' '+t.cn+' '+t.desc+' '+t.types.join(' ')).toLowerCase().includes(q))return false;}
+  return true;
+}
+function render(){
+  const list=TOOLS.filter(matches);
+  document.getElementById('shown').textContent=list.length;
+  const box=document.getElementById('entries');
+  if(!list.length){box.innerHTML='<div class="empty"><b>NO MATCH</b>没有符合条件的条目，换一个阶段或清空搜索。</div>';return;}
+  box.innerHTML=list.map(t=>`<article class="entry" data-id="${t.id}" tabindex="0" role="button" aria-label="查看 ${t.name} 的收藏卡">
+    <span class="no">${t.id}</span>
+    <span class="ico">${svgIcon(ICONS[t.icon],'#161513','#f2eee2')}</span>
+    <div>
+      <h3>${t.name}<em>${t.cn}</em></h3>
+      <p class="desc">${t.desc}</p>
+      <div class="tags">${t.steps.map(n=>`<span class="tag st">${String(n).padStart(2,'0')} ${STEPS[n-1].cn}</span>`).join('')}${t.types.map(x=>`<span class="tag">${x}</span>`).join('')}</div>
+      <div class="side"><span class="star">${t.stars!==null?'★ '+t.stars.toLocaleString():'—'}</span><span>${t.lang}</span><span>${t.license}</span><span class="open">OPEN CARD</span></div>
+    </div>
+  </article>`).join('');
+}
+stamps.addEventListener('click',e=>{
+  const b=e.target.closest('.stamp');if(!b)return;
+  state.step=+b.dataset.step;
+  [...stamps.children].forEach(x=>x.classList.toggle('on',x===b));
+  render();
+  document.getElementById('index').scrollIntoView({behavior:'smooth'});
+});
+ftabs.addEventListener('click',e=>{
+  const b=e.target.closest('.ftab');if(!b)return;
+  state.type=b.dataset.type;
+  [...ftabs.children].forEach(x=>x.classList.toggle('on',x===b));
+  render();
+});
+document.getElementById('q').addEventListener('input',e=>{state.q=e.target.value.trim();render()});
+
+/* modal */
+const modal=document.getElementById('modal'),veil=document.getElementById('veil'),mbody=document.getElementById('mbody');
+let lastFocus=null;
+function open(id){
+  const t=TOOLS.find(x=>x.id===id);if(!t)return;
+  lastFocus=document.activeElement;
+  document.getElementById('mid').textContent='TOOL '+t.id+' / 13';
+  mbody.innerHTML=`
+    <div class="cmtop">
+      <span class="ico">${svgIcon(ICONS[t.icon],'#161513','#f2eee2')}</span>
+      <div><h2 id="mtitle">${t.name}</h2><div class="cn">${t.cn}</div></div>
+      <span class="stampmark">COLLECTED<br>2026.12</span>
+    </div>
+    <div class="tags" style="margin-top:12px;display:flex;gap:4px;flex-wrap:wrap">${t.steps.map(n=>`<span class="tag st" style="background:var(--ink);color:var(--paper);border:1px solid var(--ink);font-family:Silkscreen,monospace;font-size:8px;padding:3px 5px">${String(n).padStart(2,'0')} ${STEPS[n-1].cn}</span>`).join('')}${t.types.map(x=>`<span class="tag" style="border:1px solid var(--line2);font-family:Silkscreen,monospace;font-size:8px;padding:3px 5px;color:var(--gray)">${x}</span>`).join('')}</div>
+    <p class="cmdesc">${t.desc}</p>
+    <div class="cmlabel">WHY I KEEP IT / 收藏理由</div>
+    <div class="memo">${t.memo}</div>
+    <div class="cmlabel">KEY FEATURES / 关键能力</div>
+    <ul class="feat">${t.feats.map(f=>`<li>${f}</li>`).join('')}</ul>
+    <div class="cmlabel">META / 元数据</div>
+    <table class="metatable">
+      <tr><td>STARS</td><td>${t.stars!==null?t.stars.toLocaleString()+'（2026-12-07 快照）':'—'}</td></tr>
+      <tr><td>LANG</td><td>${t.lang}</td></tr>
+      <tr><td>LICENSE</td><td>${t.license}</td></tr>
+      <tr><td>STAGE</td><td>${t.steps.map(n=>'0'+n+' '+STEPS[n-1].cn).join(' / ')}</td></tr>
+    </table>
+    <div class="cmlinks">
+      ${t.repo?`<a href="${t.repo}" target="_blank" rel="noopener">OPEN GITHUB ↗</a>`:''}
+      ${t.site?`<a class="alt" href="${t.site}" target="_blank" rel="noopener">OPEN SITE ↗</a>`:''}
+    </div>`;
+  modal.classList.add('on');veil.classList.add('on');
+  document.body.style.overflow='hidden';
+  document.getElementById('mclose').focus();
+}
+function close(){
+  modal.classList.remove('on');veil.classList.remove('on');document.body.style.overflow='';
+  if(lastFocus)lastFocus.focus();
+}
+document.getElementById('entries').addEventListener('click',e=>{const el=e.target.closest('.entry');if(el)open(el.dataset.id)});
+document.getElementById('entries').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const el=e.target.closest('.entry');if(el){e.preventDefault();open(el.dataset.id)}}});
+document.getElementById('mclose').addEventListener('click',close);
+veil.addEventListener('click',close);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+/* barcode */
+const bc=document.querySelector('.barcode');
+let seed=7;[3,1,2,4,1,3,2,1,4,2,3,1,2,4,1,2,3,1,4,2,1,3,2,4].forEach(w=>{
+  const i=document.createElement('i');i.style.height=(22+((seed=seed*7%13))*2)+'px';i.style.width=(w*1.4)+'px';bc.appendChild(i);
+});
+
+render();
+</script>
+</body>
+</html>
